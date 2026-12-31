@@ -52,7 +52,7 @@ html.kb-touch .key-only { display: none; }
 .chip kbd { margin-left: 6px; font-size: 12px; }
 #back, #fullView { display: none; }
 html.kb-zoomed:not(.kb-focus) #fullView { display: inline-block; }
-html.kb-zoomed #hud { opacity: 0; }
+html.kb-zoomed:not(.kb-out) #hud { opacity: 0; }
 html.kb-focus #back { display: inline-block; }
 
 #tip { position: fixed; z-index: 3; pointer-events: none; transform: translate(-50%, -100%);
@@ -61,7 +61,7 @@ html.kb-focus #back { display: inline-block; }
 #tip span { display: block; font-weight: 400; }
 #tip.on { opacity: 1; }
 
-/* ---------- the sheet: HTML laid on the sunken keys (placed with a matrix3d from the 3D camera) ---------- */
+/* ---------- the sheet: HTML laid on the sunken keys (placed from the 3D camera) ---------- */
 .sheet { position: fixed; z-index: 4; left: 0; top: 0; transform-origin: 0 0; will-change: transform;
   opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility 0s linear .3s; color: var(--ink); }
 .sheet.on { opacity: 1; visibility: visible; transition-delay: 0s; }

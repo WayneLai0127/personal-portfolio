@@ -212,18 +212,15 @@ function start() {
     return d;
   }
   function computeWide() {
-    const fov = phone ? 46 : 36;
-    const lit = [...keys.values()].filter((k) => k.lit), xs = lit.map((k) => k.x), zs = lit.map((k) => k.z);
-    const x0 = Math.min(...xs) - 0.75, x1 = Math.max(...xs) + 0.75, zB = -boardD / 2, zF = Math.max(...zs) + 0.6;
+    const fov = phone ? 46 : 36, w = boardW / 2 + 0.3, zB = -boardD / 2 - 0.3, zF = boardD / 2 + 0.3;
     const el = THREE.MathUtils.degToRad(phone ? 60 : 47);
-    const tgt = new THREE.Vector3((x0 + x1) / 2 * (phone ? 1 : 0.55), 0.2, 0.1), dir = new THREE.Vector3(0, Math.sin(el), Math.cos(el));
-    // Close enough that the board runs off the screen; every lit key stays in frame.
-    const d = fit(fov, tgt, dir, [[x0, 0.5, zF], [x1, 0.5, zF], [x0, 0.5, zB], [x1, 0.5, zB]], phone ? 0.98 : 0.93, 2, -2);
+    const tgt = new THREE.Vector3(0, 0.2, 0), dir = new THREE.Vector3(0, Math.sin(el), Math.cos(el));
+    // The whole board fits, with some desk around it and room above for the name.
+    const d = fit(fov, tgt, dir, [[-w, 0, zF], [w, 0, zF], [-w, 0.5, zB], [w, 0.5, zB]], phone ? 0.96 : 0.84, 0.6, -0.6);
     const pos = tgt.clone().addScaledVector(dir, d);
     camera.position.copy(pos); camera.lookAt(tgt); camera.updateMatrixWorld();
-    const yBack = v3.set(0, 0.7, zB - 0.3).project(camera).y, yFront = v3.set(0, -0.3, boardD / 2 + 0.3).project(camera).y;
-    // Desktop: the front of the case meets the bottom of the screen. Phone: the board sits in the lower half.
-    const oy = phone ? (0.0 - yBack) / 2 : (-0.97 - yFront) / 2;
+    const yBack = v3.set(0, 0.7, zB).project(camera).y, yFront = v3.set(0, -0.3, zF).project(camera).y;
+    const oy = phone ? (0.0 - yBack) / 2 : (-0.3 - (yBack + yFront) / 2) / 2;
     return { pos, tgt, ox: 0, oy, fov };
   }
   // Where the sheet goes for a given key, and the camera pose that frames key + sheet from above.
@@ -256,7 +253,7 @@ function start() {
   }
   /* ---- pinch to zoom, drag to look around (opening view only) ----
      look is the part of the opening view on screen: z is the zoom, x and y its top left corner in unzoomed pixels. */
-  const MAX_ZOOM = 4, HOME = { x: 0, y: 0, z: 1 };
+  const MIN_ZOOM = 0.5, MAX_ZOOM = 4, HOME = { x: 0, y: 0, z: 1 };
   const look = { ...HOME }, lookT = { ...HOME };
   let area = null;                             // how far the view may move: the screen plus the parts of the board outside it
   function computeArea() {
@@ -267,12 +264,14 @@ function start() {
     area = { x0: Math.min(...xs), x1: Math.max(...xs), y0: 0, y1: Math.max(...ys) };
   }
   function lookAt(x, y, z) {
-    lookT.z = THREE.MathUtils.clamp(z, 1, MAX_ZOOM);
-    lookT.x = THREE.MathUtils.clamp(x, area.x0, area.x1 - W / lookT.z); lookT.y = THREE.MathUtils.clamp(y, area.y0, area.y1 - H / lookT.z);
-    root.classList.toggle('kb-zoomed', lookT.z > 1.02 || Math.abs(lookT.x) > 8 || Math.abs(lookT.y) > 8);
+    lookT.z = THREE.MathUtils.clamp(z, MIN_ZOOM, MAX_ZOOM);
+    const keep = (v, from, to, size) => size > to - from ? (from + to - size) / 2 : THREE.MathUtils.clamp(v, from, to - size);
+    lookT.x = keep(x, area.x0, area.x1, W / lookT.z); lookT.y = keep(y, area.y0, area.y1, H / lookT.z);
+    root.classList.toggle('kb-out', lookT.z < 0.98);
+    root.classList.toggle('kb-zoomed', Math.abs(lookT.z - 1) > 0.02 || Math.abs(lookT.x) > 8 || Math.abs(lookT.y) > 8);
     dirty = 3;
   }
-  const zoomAt = (sx, sy, z) => { const nz = THREE.MathUtils.clamp(z, 1, MAX_ZOOM); lookAt(lookT.x + sx / lookT.z - sx / nz, lookT.y + sy / lookT.z - sy / nz, nz); };
+  const zoomAt = (sx, sy, z) => { const nz = THREE.MathUtils.clamp(z, MIN_ZOOM, MAX_ZOOM); lookAt(lookT.x + sx / lookT.z - sx / nz, lookT.y + sy / lookT.z - sy / nz, nz); };
   const panBy = (dx, dy) => lookAt(lookT.x + dx / lookT.z, lookT.y + dy / lookT.z, lookT.z);
   const fullView = () => lookAt(0, 0, 1);
   const zoomed = () => root.classList.contains('kb-zoomed');
@@ -287,26 +286,20 @@ function start() {
     const dist = camera.position.distanceTo(cur.tgt); scene.fog.near = dist * 0.95; scene.fog.far = dist * 2.6;
   }
 
-  /* ---- the sheet's HTML is glued to the 3D sheet with a homography ---- */
+  /* ---- the sheet's HTML is laid on the 3D sheet ---- */
   const sheetEl = $('#sheet'), sheetBody = $('#sheetBody'), PX_PER_U = 132;
-  function solve8(A, b) {
-    for (let i = 0; i < 8; i++) { let m = i; for (let r = i + 1; r < 8; r++) if (Math.abs(A[r][i]) > Math.abs(A[m][i])) m = r;
-      [A[i], A[m]] = [A[m], A[i]]; [b[i], b[m]] = [b[m], b[i]];
-      for (let r = i + 1; r < 8; r++) { const f = A[r][i] / A[i][i]; for (let c = i; c < 8; c++) A[r][c] -= f * A[i][c]; b[r] -= f * b[i]; } }
-    const x = new Array(8); for (let i = 7; i >= 0; i--) { let s = b[i]; for (let c = i + 1; c < 8; c++) s -= A[i][c] * x[c]; x[i] = s / A[i][i]; } return x;
-  }
   let sheetLw = 1000, sheetLh = 640;
   function sizeSheet() {
     const r = sheetRect; sheetLw = phone ? Math.round(W - 8) : Math.round((r.x1 - r.x0) * PX_PER_U); sheetLh = Math.round(sheetLw * (r.z1 - r.z0) / (r.x1 - r.x0));
     sheetEl.style.width = sheetLw + 'px'; sheetEl.style.height = sheetLh + 'px'; sheetEl.classList.toggle('narrow', phone);
   }
+  // A flat transform, not the exact perspective one: some browsers cut off letters drawn in perspective.
   function placeSheet() {
-    const r = sheetRect, src = [[0, 0], [sheetLw, 0], [sheetLw, sheetLh], [0, sheetLh]];
-    const dst = [[r.x0, r.z0], [r.x1, r.z0], [r.x1, r.z1], [r.x0, r.z1]].map(([x, z]) => { v3.set(x, SHEET_Y + 0.004, z).project(camera); return [(v3.x * 0.5 + 0.5) * W, (-v3.y * 0.5 + 0.5) * H]; });
-    const A = [], b = [];
-    for (let i = 0; i < 4; i++) { const [x, y] = src[i], [u, v] = dst[i]; A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u); A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v); }
-    const h = solve8(A, b);
-    sheetEl.style.transform = `matrix3d(${h[0]},${h[3]},0,${h[6]}, ${h[1]},${h[4]},0,${h[7]}, 0,0,1,0, ${h[2]},${h[5]},0,1)`;
+    const r = sheetRect, at = (x, z) => { v3.set(x, SHEET_Y + 0.004, z).project(camera); return [(v3.x * 0.5 + 0.5) * W, (-v3.y * 0.5 + 0.5) * H]; };
+    const tl = at(r.x0, r.z0), tr = at(r.x1, r.z0), br = at(r.x1, r.z1), bl = at(r.x0, r.z1);
+    const ax = [0, 1].map((i) => (tr[i] - tl[i] + br[i] - bl[i]) / 2 / sheetLw), ay = [0, 1].map((i) => (bl[i] - tl[i] + br[i] - tr[i]) / 2 / sheetLh);
+    const o = [0, 1].map((i) => (tl[i] + tr[i] + br[i] + bl[i]) / 4 - ax[i] * sheetLw / 2 - ay[i] * sheetLh / 2);
+    sheetEl.style.transform = `matrix(${[...ax, ...ay, ...o].map((n) => n.toFixed(6))})`;
   }
 
   /* ---- state ---- */
