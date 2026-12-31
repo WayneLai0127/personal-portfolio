@@ -47,21 +47,26 @@ const GLYPHS = {
 const PEN = 1.8, SPACE = 3.4, TRACK = 2.8;
 const glyph = (ch) => GLYPHS[ch] ?? GLYPHS['-'];
 
+/** Places each glyph of the text, in units where capitals are 10 high. */
+export function layoutLegend(text, pen = PEN) {
+  const marks = []; let x = pen / 2;
+  for (const ch of text) {
+    if (ch === ' ') { x += SPACE; continue; }
+    const [w, d] = glyph(ch); marks.push({ x, d }); x += w + TRACK;
+  }
+  return { pen, marks, width: Math.max(pen, x - TRACK + pen / 2), height: 10 + pen };
+}
+
 /** Width of the text at the given capital height, from the outside of the first stroke to the outside of the last. */
-export function measureLegend(text, height, pen = PEN) {
-  let w = 0;
-  [...text].forEach((ch, i, all) => { w += ch === ' ' ? SPACE : glyph(ch)[0] + (i < all.length - 1 ? TRACK : 0); });
-  return (w + pen) * height / (10 + pen);
+export function measureLegend(text, height) {
+  const l = layoutLegend(text); return l.width * height / l.height;
 }
 
 /** Draws the text with the top left corner of its capitals at x, y. */
-export function drawLegend(ctx, text, x, y, height, pen = PEN) {
-  const k = height / (10 + pen);
-  ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.translate(pen / 2, pen / 2);
-  ctx.lineWidth = pen; ctx.lineCap = ctx.lineJoin = 'round';
-  for (const ch of text) {
-    if (ch === ' ') { ctx.translate(SPACE, 0); continue; }
-    const [w, d] = glyph(ch); ctx.stroke(new Path2D(d)); ctx.translate(w + TRACK, 0);
-  }
+export function drawLegend(ctx, text, x, y, height) {
+  const l = layoutLegend(text), k = height / l.height;
+  ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
+  ctx.lineWidth = l.pen; ctx.lineCap = ctx.lineJoin = 'round';
+  for (const m of l.marks) { ctx.save(); ctx.translate(m.x, l.pen / 2); ctx.stroke(new Path2D(m.d)); ctx.restore(); }
   ctx.restore();
 }

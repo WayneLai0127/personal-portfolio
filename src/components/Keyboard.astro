@@ -1,4 +1,5 @@
 ---
+import Legend from './Legend.astro'
 import { currentPath, keyFor, rows } from './keys'
 
 const path = currentPath(Astro.url)
@@ -17,11 +18,12 @@ const lifted = keyFor(path)
                 <Tag
                   class:list={['key', { wide: key.wide, word: key.legend.length > 1, lit: key.href, hole: key.legend === lifted.legend }]}
                   style={key.width && `--w: ${key.width}`}
-                  data-legend={key.legend}
+                  aria-label={Tag === 'a' ? key.name : undefined}
                   href={Tag === 'a' ? key.href : undefined}
                   aria-hidden={Tag === 'a' ? undefined : 'true'}
                 >
-                  {Tag === 'a' && <span>{key.name}</span>}
+                  <Legend text={key.legend} />
+                  {Tag === 'a' && <span><Legend text={key.cap!} /></span>}
                 </Tag>
               )
             })}
@@ -71,6 +73,7 @@ const lifted = keyFor(path)
     z-index: 1;
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
     justify-content: space-between;
     width: calc(var(--w, 1) * var(--u) - var(--gap));
     height: calc(var(--u) - var(--gap));
@@ -80,15 +83,14 @@ const lifted = keyFor(path)
     background: linear-gradient(160deg, #fff, #f7f5ef);
     box-shadow: 0 0.28cqw 0 #c4c0b4;
     color: #141414;
-    font: 700 0.95cqw/1.1 var(--sans);
+    font-size: 1.35cqw;
+    line-height: 1;
     text-decoration: none;
   }
-  .key::before {
-    content: attr(data-legend);
-    font-size: 1.7cqw;
-    line-height: 1;
+  .key span {
+    font-size: 0.8cqw;
   }
-  .word::before {
+  .word {
     font-size: 0.95cqw;
   }
   .lit {
@@ -120,20 +122,13 @@ const lifted = keyFor(path)
     box-shadow: 0 0 1.6cqw 0.5cqw #ffb054;
     transform: none;
   }
-  .hole::before {
-    content: none;
-  }
-  .hole span {
-    opacity: 0;
+  .hole > :global(*) {
+    display: none;
   }
 
   @container (max-width: 60rem) {
     .key span {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
+      display: none;
     }
   }
   @media (max-width: 44rem) {
@@ -165,11 +160,11 @@ const lifted = keyFor(path)
       border-radius: calc(1.7cqw * var(--squircle));
       box-shadow: 0 0.8cqw 0 #c4c0b4;
     }
-    .key::before {
-      font-size: 4.4cqw;
+    .key {
+      font-size: 3.6cqw;
     }
-    .word::before {
-      font-size: 3cqw;
+    .word {
+      font-size: 2.6cqw;
     }
     .lit {
       box-shadow:

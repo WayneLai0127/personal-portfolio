@@ -1,7 +1,8 @@
 ---
+import Legend from './Legend.astro'
 import { currentPath, keyFor } from './keys'
 
 const { legend } = keyFor(currentPath(Astro.url))
 ---
 
-<div class:list={['cap', { word: legend.length > 1 }]} data-legend={legend} aria-hidden="true"></div>
+<div class:list={['cap', { word: legend.length > 1 }]} aria-hidden="true"><Legend text={legend} /></div>

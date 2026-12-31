@@ -1,0 +1,34 @@
+---
+import { layoutLegend } from '../scripts/legends.js'
+
+interface Props {
+  text: string
+}
+const lines = Astro.props.text.split('\n').map((line) => layoutLegend(line))
+---
+
+{
+  lines.map(({ pen, width, height, marks }) => (
+    <svg class="legend" viewBox={`0 0 ${width.toFixed(1)} ${height}`} stroke-width={pen} aria-hidden="true">
+      {marks.map(({ x, d }) => (
+        <path d={d} transform={`translate(${x.toFixed(1)} ${pen / 2})`} />
+      ))}
+    </svg>
+  ))
+}
+
+<style>
+  .legend {
+    display: block;
+    width: auto;
+    height: 1em;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    overflow: visible;
+  }
+  .legend + .legend {
+    margin-top: 0.42em;
+  }
+</style>
