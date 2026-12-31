@@ -18,10 +18,23 @@ pnpm preview  # serve the build
 | Path | What it holds |
 | --- | --- |
 | `src/pages/` | One file per page. The path is the URL |
-| `src/layouts/Base.astro` | Page head, header and menu |
-| `src/components/` | `Figure` (resized images with captions), `CodeBlock` (highlighted code), `ProjectTitle` and `Keycaps` (a project's languages) |
 | `src/data/site.ts` | Site details and the list of all pages |
+| `src/data/keyboard.ts` | What each key on the home page says and opens |
+| `src/data/events.ts` | Conference badges |
+| `src/data/previews.ts` | Link preview pictures, stored in `public/og/` |
+| `src/scripts/keyboard.js` | The 3D keyboard, drawn with three.js |
+| `src/scripts/legends.js` | The lettering on the keys |
+| `src/scripts/event-badges.js` | The hanging badges on `/events` |
+| `src/layouts/Base.astro` | Page head, header and menu |
+| `src/components/` | Parts of the inner pages, such as `InnerPage` (the page frame), `Keyboard` (the board at the foot) and `Figure` (resized images) |
 | `src/assets/` | Images. The build resizes them and removes photo metadata, such as location |
 | `src/snippets/` | Code samples shown in articles |
 
-To add a page, create the file in `src/pages/` and add it to `src/data/site.ts`.
+## The home page
+
+Browsers with WebGL 2 get the keyboard. Others get a plain page with the same text and links, which you can see at `/?plain`.
+
+## Add things
+
+- **A page:** create the file in `src/pages/` and add it to `src/data/site.ts`. To give it a key, add it to `src/data/keyboard.ts`. The boards on the inner pages use the same keys.
+- **A badge:** put a straight front photo in `src/assets/badges/` and add the event to `src/data/events.ts`.
