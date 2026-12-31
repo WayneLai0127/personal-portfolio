@@ -36,7 +36,7 @@ import keyEHome from '../assets/key-e-home.webp?url';
 .eb-badge.eb-grab { cursor:grabbing; }
 .eb-flip { position:absolute; inset:0; transform-style:preserve-3d; transform:perspective(1500px) rotateY(0deg); transition:transform .55s cubic-bezier(.3,1.25,.45,1); }
 .eb-flipped .eb-flip { transform:perspective(1500px) rotateY(180deg); }
-.eb-front, .eb-back { position:absolute; inset:0; width:100%; height:100%; margin:0; padding:0; border:0; border-radius:4.6%/3%; corner-shape:squircle; overflow:hidden;
+.eb-front, .eb-back { position:absolute; inset:0; width:100%; height:100%; margin:0; padding:0; border:0; border-radius:4.6cqw; corner-shape:squircle; overflow:hidden;
   -webkit-backface-visibility:hidden; backface-visibility:hidden; background:var(--paper);
   box-shadow:0 0 0 1px rgba(20,20,18,.16), 14px 20px 26px -8px rgba(60,40,12,.42); }
 .eb-front { display:block; cursor:inherit; text-align:left; }
@@ -64,7 +64,7 @@ import keyEHome from '../assets/key-e-home.webp?url';
 .eb-badge { container-type:inline-size; }
 
 /* metal clip: covers the stub of the real clip left in the photo */
-.eb-clip { position:absolute; left:50%; top:-3.6%; width:19%; height:11.8%; margin-left:-9.5%; z-index:2; pointer-events:none; border-radius:14%/12%;
+.eb-clip { position:absolute; left:50%; top:0; width:19%; aspect-ratio:1.047; margin:-5.5% 0 0 -9.5%; z-index:2; pointer-events:none; border-radius:14%/12%;
   background:linear-gradient(98deg,#f6f4ee 0%,#c3c0b7 34%,#f1efe9 52%,#a9a69d 78%,#8d8a82 100%);
   box-shadow:inset 0 0 0 1px rgba(40,36,28,.34), inset 0 -6px 8px -4px rgba(40,30,10,.4), 3px 5px 6px rgba(50,35,10,.34); }
 .eb-clip::before { content:""; position:absolute; left:16%; right:16%; top:30%; height:26%; border-radius:30%; box-shadow:inset 0 2px 3px rgba(40,30,10,.45), 0 1px 0 rgba(255,255,255,.7); }
@@ -126,7 +126,7 @@ import keyEHome from '../assets/key-e-home.webp?url';
 .at-home .eb-root :is(.eb-cap, .eb-front, .eb-bar button):focus-visible { outline-color:#ffad4d; }
 `;
 
-  const RATIO = 0.65;                 // badge width / height (both real badges measure about this)
+  const RATIO = 0.65;                 // badge width / height, when its photo doesn't say
   const G = 2300, KX = 10, DRAG = 1.05, KS = 620, KP = 260, KC = 70;
   const FALLBACK_STRAPS = ['#d6cfbe', '#6d8f82', '#d98a2b', '#3a3936', '#5b7089', '#a5533a'];
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -212,7 +212,6 @@ export function init(container, data) {
       capEl.style.width = capW + 'px'; capEl.style.height = capH + 'px';
       W0 = Math.round(Math.min(340, W - 56, (H - 130) * RATIO)); H0 = Math.round(W0 / RATIO);
       stageY = Math.max(18, (H - H0 - 78) / 2 + 6);
-      bar.style.top = Math.min(H - 54, stageY + H0 + 18) + 'px';
       caption.style.bottom = '14px';
       const top0 = ancY, bot = H - 48, availH = bot - top0, m = narrow ? 30 : 40;
       const bwMax = Math.min(narrow ? 104 : 158, W0);
@@ -243,7 +242,8 @@ export function init(container, data) {
       if (!still) for (let w = bwMax; w > bwMax * 0.74 && !done; w *= 0.96) done = fits(w, 0.9);   // first try: badges on one layer barely overlap
       for (let w = bwMax; w > 24 && !done; w *= 0.95) done = fits(w, 0.66);
       s0 = bw / W0;
-      badges.forEach(b => { b.el.style.width = W0 + 'px'; b.el.style.height = H0 + 'px'; home(b); });
+      badges.forEach(b => { b.el.style.width = W0 + 'px'; b.h = Math.round(Math.min(W0 / (b.d.ratio || RATIO), H0 * 1.04)); b.el.style.height = b.h + 'px'; home(b); });
+      if (picked) placeBar();
     }
     function home(b) {                                 // strap length and the sideways lean that keeps the fan open
       const a = restAnchor(b), dx = b.hx - a.x, dy = Math.max(20, b.hy - a.y);
@@ -345,10 +345,11 @@ export function init(container, data) {
     }
     function layoutSlots() { const keep = badges.map(b => [b.x, b.y]); layout(); if (!still) badges.forEach((b, i) => { [b.x, b.y] = keep[i]; }); }
     function setLabel(b) { b.btn.setAttribute('aria-label', b.picked ? b.label + '. Front of badge. Press to flip' : b.label + '. Open badge'); }
+    const placeBar = () => { bar.style.top = Math.min(H - 54, stageY + picked.h + 18) + 'px'; };
     function pick(b) {
       if (picked) return;
       picked = b; b.picked = true; b.flipped = false; b.hover = false; grab = null;
-      root.classList.add('eb-has-pick'); b.el.classList.add('eb-picked-one'); b.el.style.setProperty('--s', 1); home(b);
+      root.classList.add('eb-has-pick'); b.el.classList.add('eb-picked-one'); b.el.style.setProperty('--s', 1); home(b); placeBar();
       badges.forEach(o => { if (o !== b) o.el.inert = true; }); capEl.inert = true; setLabel(b);
       b.btn.focus({ preventScroll: true });
       say(b.name + '. Front of badge. F flips it, Escape puts it back.'); wake();

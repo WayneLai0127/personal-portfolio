@@ -4,8 +4,10 @@ import awsSummit2024 from '../assets/badges/aws-summit-taipei-2024.jpg'
 import awsSummit2025 from '../assets/badges/aws-summit-taipei-2025.jpg'
 import awsSummit2026 from '../assets/badges/aws-summit-taipei-2026.jpg'
 import cybersec2024 from '../assets/badges/cybersec-2024.jpg'
+import cybersec2025 from '../assets/badges/cybersec-2025.jpg'
 import cybersec2026 from '../assets/badges/cybersec-2026.jpg'
-import devdays from '../assets/badges/devdays-asia-2024.jpg'
+import devdays2024 from '../assets/badges/devdays-asia-2024.jpg'
+import devdays2025 from '../assets/badges/devdays-asia-2025.jpg'
 import gdgDevfest from '../assets/badges/gdg-devfest-taichung-2023.jpg'
 
 export interface EventBadge {
@@ -44,6 +46,15 @@ export const events: EventBadge[] = [
     strap: '#eceae4'
   },
   {
+    name: 'DevDays Asia 2025',
+    date: '2025-09-23',
+    end: '2025-09-25',
+    place: '華南國際會議中心',
+    city: 'Taipei',
+    photo: devdays2025,
+    strap: '#22348f'
+  },
+  {
     name: 'AWS Summit Taipei 2025',
     date: '2025-07-29',
     end: '2025-07-30',
@@ -53,12 +64,21 @@ export const events: EventBadge[] = [
     strap: '#1d1d20'
   },
   {
+    name: 'CYBERSEC 2025',
+    date: '2025-04-15',
+    end: '2025-04-17',
+    place: '南港展覽館二館',
+    city: 'Taipei',
+    photo: cybersec2025,
+    strap: '#14688c'
+  },
+  {
     name: 'DevDays Asia 2024',
     date: '2024-08-12',
     end: '2024-08-14',
     place: '華南國際會議中心',
     city: 'Taipei',
-    photo: devdays
+    photo: devdays2024
   },
   {
     // A typhoon cancelled the second day.

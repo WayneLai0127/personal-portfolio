@@ -88,7 +88,7 @@ export const ITEMS: Record<string, Item> = {
   KeyU: { k: 'U', g: 'write', cap: 'Unit\ntests', title: 'Unit testing with Mocha, Sinon and Proxyquire', kind: 'Article', long: true, short: 'Unit test article',
     body: [],
     links: [{ label: 'Read the article', href: '/tech-notes/unit-tests' }] },
-  KeyE: { note: "Eight badges so far: AWS, CYBERSEC, DevDays and GDG.", k: 'E', g: 'write', cap: 'Events', title: 'Events', kind: 'Conference badges', goto: '/events' },
+  KeyE: { note: "Ten badges so far: AWS, CYBERSEC, DevDays and GDG.", k: 'E', g: 'write', cap: 'Events', title: 'Events', kind: 'Conference badges', goto: '/events' },
   KeyR: { k: 'R', g: 'write', cap: 'Resume', title: 'Resume', kind: 'Resume', body: [],
     links: [{ label: 'Open the resume', href: '/resume' }] },
 };
