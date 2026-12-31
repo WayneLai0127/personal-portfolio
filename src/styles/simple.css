@@ -22,6 +22,12 @@ html:not(.simple) .to-keyboard, .simple .to-simple, .home .to-simple { display: 
 }
 .site-header .view-switch:hover { background: #fff; box-shadow: 0 0 0 1px #c9c5ba, 0 3px 0 #c4c0b4, 0 0 9px 3px #ffb054; }
 .site-header { align-items: center; row-gap: .75rem; }
+.at-home:not(.kb) .home, .at-home.simple body {
+  --paper: #1b2621; --cap: #2a3831; --line: #45564c; --soft: #cfc3ad;
+  background: radial-gradient(70rem 40rem at 88% -10rem, #4a6652, transparent) no-repeat var(--paper);
+}
+.at-home .site-header .view-switch { background: linear-gradient(160deg, #fbf3e3, #e9dec8); box-shadow: 0 0 0 1px #cbbd9f, 0 3px 0 #b5a88e; }
+.at-home .site-header .view-switch:hover { background: #fff8ea; box-shadow: 0 0 0 1px #cbbd9f, 0 3px 0 #b5a88e, 0 0 9px 3px #ffb054; }
 .site-header nav { margin-left: auto; }
 .simple .site-header a:not(.view-switch) { padding-block: .2rem; }
 

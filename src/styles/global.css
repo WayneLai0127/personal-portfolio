@@ -17,6 +17,17 @@
   --round-cap: calc(7px * var(--squircle));
   --round-chip: calc(5px * var(--squircle));
 }
+/* Home: the same desk in the evening. The 3D keyboard has its own version in keyboard.css */
+.at-home:not(.kb) {
+  --paper: #1b2621;
+  --cap: #2a3831;
+  --ink: #f8ecd8;
+  --soft: #cfc3ad;
+  --line: #45564c;
+  --desk: #8db093;
+  --lit: #5d4722;
+  color-scheme: dark;
+}
 @supports (corner-shape: squircle) { :root { --squircle: 1.5; } }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
@@ -61,6 +72,11 @@ code { font: .9em var(--mono); background: var(--cap); border: 1px solid var(--l
 .code .line { display: inline-block; width: 100%; padding: 0 1rem; }
 .code .marked { background: var(--lit); }
 @media (forced-colors: active) { .code .marked { border-left: 4px solid; } }
+@media screen {
+  .at-home .code { background: #151e1a; }
+  .at-home .code .marked { background: #3a2d14; }
+  .at-home .code :is(pre, span) { color: var(--shiki-dark) !important; }
+}
 .code.numbers code { counter-reset: line; }
 .code.numbers .line::before { counter-increment: line; content: counter(line); display: inline-block; width: 1.5rem; margin-right: 1rem; text-align: right; color: var(--soft); }
 
@@ -79,3 +95,8 @@ th, td { text-align: left; vertical-align: top; padding: .6rem .75rem; border-bo
 body.full { display: flex; flex-direction: column; min-height: 100svh; }
 body.full .site-header { width: 100%; margin: 0; max-width: none; min-height: 4rem; padding-block: 1rem; }
 body.full main { display: flex; flex: 1; width: 100%; max-width: none; padding: 0; }
+
+/* On paper, Home is Office too */
+@media print {
+  html, body { --ink: #141414 !important; --soft: #444 !important; --paper: #fff !important; --cap: #fff !important; --line: #999 !important; color-scheme: light !important; }
+}

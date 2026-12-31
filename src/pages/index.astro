@@ -1,6 +1,7 @@
 ---
 import type { ComponentProps } from 'astro/types'
 import Base from '../layouts/Base.astro'
+import PlaceSwitch from '../components/PlaceSwitch.astro'
 import EventList from '../components/EventList.astro'
 import Figure from '../components/Figure.astro'
 import { pages, site } from '../data/site'
@@ -78,6 +79,7 @@ const withoutKey = pages
       <button class="chip" id="fullView" type="button">Full view <kbd>esc</kbd></button>
       <button class="chip wide-only" id="openPalette" type="button">List everything <kbd>⌘K</kbd></button>
       <button class="chip wide-only" id="sound" type="button" aria-pressed="false">Key sounds: off</button>
+      <PlaceSwitch class="chip wide-only" />
       <a class="chip wide-only" id="simpleView" href="?plain" data-switch>Simple view</a>
     </div>
 

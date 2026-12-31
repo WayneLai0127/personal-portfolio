@@ -25,6 +25,7 @@ pnpm preview  # serve the build
 | `src/scripts/keyboard.js` | The 3D keyboard, drawn with three.js |
 | `src/scripts/legends.js` | The lettering on the keys |
 | `src/scripts/event-badges.js` | The hanging badges on `/events` |
+| `src/components/PlaceSwitch.astro` | The Office/Home switch. The colours, light and sound of the two keyboards are in `PLACES` in `src/data/keyboard.ts` |
 | `src/styles/home.css` | The plain home page |
 | `src/styles/simple.css` | What the simple view changes on every page |
 | `src/layouts/Base.astro` | Page head, header and menu |

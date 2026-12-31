@@ -4,12 +4,16 @@ import { layoutLegend } from '../scripts/legends.js'
 interface Props {
   text: string
 }
-const lines = Astro.props.text.split('\n').map((line) => layoutLegend(line))
+const { text } = Astro.props
+const low = text.toLowerCase()
+// The board at home has lowercase legends, so a legend with capitals is drawn both ways and the style shows one.
+const sets = low === text ? [{ text, only: '' }] : [{ text, only: 'office' }, { text: low, only: 'low' }]
+const marks = sets.flatMap(({ text, only }) => text.split('\n').map((line, i) => ({ ...layoutLegend(line), only, next: i > 0 })))
 ---
 
 {
-  lines.map(({ pen, width, height, marks }) => (
-    <svg class="legend" viewBox={`0 0 ${width.toFixed(1)} ${height}`} stroke-width={pen} aria-hidden="true">
+  marks.map(({ pen, width, height, marks, only, next }) => (
+    <svg class:list={['legend', only, { next }]} viewBox={`0 0 ${width.toFixed(1)} ${height}`} stroke-width={pen} aria-hidden="true">
       {marks.map(({ x, d }) => (
         <path d={d} transform={`translate(${x.toFixed(1)} ${pen / 2})`} />
       ))}
@@ -28,7 +32,11 @@ const lines = Astro.props.text.split('\n').map((line) => layoutLegend(line))
     stroke-linejoin: round;
     overflow: visible;
   }
-  .legend + .legend {
+  .next {
     margin-top: 0.42em;
+  }
+  :global(html:not(.at-home)) .low,
+  :global(.at-home) .office {
+    display: none;
   }
 </style>

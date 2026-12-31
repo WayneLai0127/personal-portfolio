@@ -9,6 +9,23 @@ export const BOARD = {
   // the single column down the right edge, top row to fourth row
   rightColumn: [['Backquote', ['~', '`']], ['Delete', '⌦'], ['PageUp', '⇞'], ['PageDown', '⇟']],
 };
+// The two boards: the NiZ in daylight at the office, the Lucky65 under a desk lamp at home. Colours here win over BOARD.
+// `sound` names an entry of SOUNDS.
+export const PLACES = {
+  office: {
+    sound: 'topre', lowercase: false, caseRough: 0.62, caseMetal: 0,
+    haze: 0xe9e4da, main: 0xffdcb4, mainPower: 3.2, sky: 0xfaf9f6, ground: 0xb9b5aa, skyPower: 2.5, fill: 0xdfe9ff, fillPower: 0.4,
+    well: 0xfff6e6, keyPower: 0.6, sheet: 0xfbf7ee, sheetGlow: 0.42,
+  },
+  home: {
+    sound: 'tactile', lowercase: true, caseColor: 0xf8f0da, capColor: 0xfdf8ec, caseRough: 0.4, caseMetal: 0.12,
+    // The set has one accent key, printed ⊖. Put its KeyboardEvent.code here, like 'Escape', to show it.
+    accentKey: null as string | null,
+    deskColor: 0x45665f,
+    haze: 0x1a1a17, main: 0xffdfb8, mainPower: 780, sky: 0xaaa6a4, ground: 0xa08c70, skyPower: 0.85, fill: 0xffead4, fillPower: 1.2,
+    well: 0xffc46e, keyPower: 2.4, sheet: 0xf8e6c4, sheetGlow: 0.52,
+  },
+};
 
 interface Item {
   /** Legend, group and the name printed on the cap */

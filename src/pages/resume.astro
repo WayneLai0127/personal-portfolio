@@ -119,14 +119,14 @@ const home = Astro.site!
     border: 0;
     border-radius: var(--round-cap);
     corner-shape: squircle;
-    background: linear-gradient(160deg, #fff, #f7f5ef);
-    box-shadow: 0 0 0 1px #c9c5ba, 0 3px 0 #c4c0b4;
+    background: var(--key);
+    box-shadow: 0 0 0 1px var(--cap-rim), 0 3px 0 var(--key-side);
     color: #141414;
     font: 700 1rem/1.2 var(--sans);
     cursor: pointer;
   }
   button:hover {
-    background: #fff;
+    background: var(--key-over);
   }
   section {
     margin-top: 3rem;

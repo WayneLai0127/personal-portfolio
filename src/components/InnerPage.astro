@@ -36,13 +36,49 @@ const { kind = 'reading', ...head } = Astro.props
     --soft: #55524c;
     --wide: 76rem;
     --measure: 42rem;
+    --glow: radial-gradient(75rem 44rem at 6% -8rem, #fff3dd, transparent);
+    --stage: linear-gradient(155deg, #c3c7ae, #8fa28b 45%, #738b75);
+    --key: linear-gradient(160deg, #fff, #f7f5ef);
+    --key-over: #fff;
+    --key-side: #c4c0b4;
+    --cap-rim: #ddd9ce;
+    --cap-side: #cbc7bb;
+    --cap-shade: rgb(70 52 22 / 0.3);
+    --case: #dcd8cd;
+    --case-rim: #faf8f3;
+    --case-side: #d2cec2;
+    --desktop: linear-gradient(180deg, transparent, #a9b5a1 11rem, #81977f 26rem);
+    --shade: rgb(28 48 38 / 0.5);
     display: flex;
     flex-direction: column;
     min-height: 100svh;
-    background: radial-gradient(75rem 44rem at 6% -8rem, #fff3dd, transparent) no-repeat var(--paper);
+    background: var(--glow) no-repeat var(--paper);
     font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
     font-size: 1.125rem;
     -webkit-font-smoothing: antialiased;
+  }
+  /* Home: a desk lamp on the right, and the cream board with its lowercase legends */
+  .at-home .inner {
+    --paper: #1b2621;
+    --cap: #2a3831;
+    --line: #45564c;
+    --soft: #cfc3ad;
+    --glow: radial-gradient(70rem 40rem at 88% -10rem, #4a6652, transparent);
+    --stage: linear-gradient(155deg, #6f8a72, #4c6654 45%, #354c40);
+    --key: linear-gradient(160deg, #fbf3e3, #e9dec8);
+    --key-over: #fff8ea;
+    --key-side: #b5a88e;
+    --cap-rim: #cbbd9f;
+    --cap-side: #b5a88e;
+    --cap-shade: rgb(0 0 0 / 0.45);
+    --case: #cfc0a0;
+    --case-rim: #f0e4c9;
+    --case-side: #b3a27e;
+    --desktop: radial-gradient(60rem 18rem at 58% 62%, #6d8d72, transparent), linear-gradient(180deg, transparent, #2f473b 11rem, #3a5647 26rem);
+    --shade: rgb(8 14 11 / 0.7);
+  }
+  .at-home .inner figure img {
+    filter: brightness(0.92);
   }
   .inner :is(h1, h2, h3, h4) {
     font-family: var(--sans);
@@ -80,11 +116,11 @@ const { kind = 'reading', ...head } = Astro.props
     height: 5rem;
     border-radius: calc(16px * var(--squircle));
     corner-shape: squircle;
-    background: linear-gradient(160deg, #fff, #f7f5ef);
+    background: var(--key);
     box-shadow:
-      0 0 0 1px #ddd9ce,
-      0 0.375rem 0 #cbc7bb,
-      0.75rem 1.25rem 1.5rem -0.5rem rgb(70 52 22 / 0.3);
+      0 0 0 1px var(--cap-rim),
+      0 0.375rem 0 var(--cap-side),
+      0.75rem 1.25rem 1.5rem -0.5rem var(--cap-shade);
     color: #141414;
     font-size: 2.125rem;
     line-height: 1;
@@ -184,7 +220,7 @@ const { kind = 'reading', ...head } = Astro.props
     place-items: center;
     border-radius: var(--round-panel);
     corner-shape: squircle;
-    background: linear-gradient(155deg, #c3c7ae, #8fa28b 45%, #738b75);
+    background: var(--stage);
     overflow: hidden;
   }
 

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { BOARD, GROUP_NAME, ITEMS, LIST_KEY, ORDER, TIME, nameOf } from '../data/keyboard';
+import { BOARD, GROUP_NAME, ITEMS, LIST_KEY, ORDER, PLACES, TIME, nameOf } from '../data/keyboard';
+import { SOUNDS } from './key-sounds.js';
 import { drawLegend, measureLegend } from './legends.js';
 import { DEMOS, isTouch, reduced, visits } from './keyboard-demos.js';
 
@@ -35,31 +36,42 @@ export async function start() {
   // If a later three words its shader differently, nothing is replaced and the picture stays the same, only slower.
   THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replace(/(getPointLightInfo\([^}]*?)RE_Direct\(/, '$1if ( directLight.visible ) RE_Direct(');
 
-  const HAZE = 0xe9e4da;
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(HAZE);
-  scene.fog = new THREE.Fog(HAZE, 17, 44);
+  scene.background = new THREE.Color();
+  scene.fog = new THREE.Fog(0, 17, 44);
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 400);
 
   // Low sun from the back left. The caps are white; the light carries the colour.
-  const sun = new THREE.DirectionalLight(0xffdcb4, 3.2);
+  const sun = new THREE.DirectionalLight();
   sun.position.set(-11, 6.4, -6.5);
   sun.castShadow = true;
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; sun.shadow.radius = 5;
   scene.add(sun, sun.target);
-  // The shadow map covers the board and the space its keys move in, and no more, so that it stays small.
+  // At home: a desk lamp behind the board on the right. Only one of the two is ever on, so there is one shadow to draw.
+  const lamp = new THREE.SpotLight();
+  lamp.position.set(5, 10, -6.5); lamp.target.position.set(-0.5, 0, 0.3);
+  Object.assign(lamp, { angle: 1, penumbra: 1, castShadow: true });
+  Object.assign(lamp.shadow, { bias: -0.0004, normalBias: 0.02, radius: 5 });
+  scene.add(lamp, lamp.target);
+  // The shadow maps cover the board and the space its keys move in, and no more, so that they stay small.
   function fitShadow() {
     const TEXEL_X = 26 / 4096, TEXEL_Y = 21 / 4096, { camera: cam, mapSize } = sun.shadow, box = new THREE.Box3(), p = new THREE.Vector3();
     cam.position.copy(sun.position); cam.lookAt(sun.target.position); cam.updateMatrixWorld();
-    for (const x of [-1, 1]) for (const y of [-0.6, 2.7]) for (const z of [-1, 1]) box.expandByPoint(p.set(x * (boardW / 2 + 0.6), y, z * (boardD / 2 + 0.8)).applyMatrix4(cam.matrixWorldInverse));
+    const corners = []; for (const x of [-1, 1]) for (const y of [-0.6, 2.7]) for (const z of [-1, 1]) corners.push([x * (boardW / 2 + 0.6), y, z * (boardD / 2 + 0.8)]);
+    for (const c of corners) box.expandByPoint(p.set(...c).applyMatrix4(cam.matrixWorldInverse));
     const x0 = Math.floor(box.min.x / TEXEL_X), x1 = Math.ceil(box.max.x / TEXEL_X), y0 = Math.floor(box.min.y / TEXEL_Y), y1 = Math.ceil(box.max.y / TEXEL_Y);
     Object.assign(cam, { left: x0 * TEXEL_X, right: x1 * TEXEL_X, bottom: y0 * TEXEL_Y, top: y1 * TEXEL_Y, near: 1, far: 50 }); cam.updateProjectionMatrix();
     mapSize.set(x1 - x0, y1 - y0); sun.shadow.map?.dispose(); sun.shadow.map = null;
+    const spot = lamp.shadow, eye = spot.camera; let tx = 0, ty = 0;
+    eye.position.copy(lamp.position); eye.lookAt(lamp.target.position); eye.updateMatrixWorld();
+    for (const c of corners) { p.set(...c).applyMatrix4(eye.matrixWorldInverse); tx = Math.max(tx, Math.abs(p.x / p.z)); ty = Math.max(ty, Math.abs(p.y / p.z)); }
+    eye.near = 4; eye.far = 30; spot.focus = Math.atan(ty) / lamp.angle;
+    spot.mapSize.set(Math.round(tx * 2900), Math.round(ty * 2900)); spot.map?.dispose(); spot.map = null;
   }
-  scene.add(new THREE.HemisphereLight(0xfaf9f6, 0xb9b5aa, 2.5));
-  const front = new THREE.DirectionalLight(0xdfe9ff, 0.4); front.position.set(3, 6, 9); scene.add(front);
+  const sky = new THREE.HemisphereLight(); scene.add(sky);
+  const front = new THREE.DirectionalLight(); front.position.set(3, 6, 9); scene.add(front);
 
-  const desk = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), new THREE.MeshStandardMaterial({ color: BOARD.deskColor, roughness: 0.96 }));
+  const desk = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), new THREE.MeshStandardMaterial({ roughness: 0.96 }));
   desk.rotation.x = -Math.PI / 2; desk.position.y = -0.5; desk.receiveShadow = true; scene.add(desk);
 
   /* ---- keycap geometry: Cherry-like sculpt, one shape per row ---- */
@@ -104,24 +116,28 @@ export async function start() {
     g.rotateX(-Math.PI / 2); g.translate(0, -h + r, 0); return g;
   }
 
-  const capMat = new THREE.MeshStandardMaterial({ color: BOARD.capColor, roughness: 0.55, side: THREE.DoubleSide });
+  const capMat = new THREE.MeshStandardMaterial({ roughness: 0.55, side: THREE.DoubleSide });
+  const caseMat = new THREE.MeshStandardMaterial(), plateMat = new THREE.MeshStandardMaterial({ roughness: 0.8 });
   const INK = '#141414';
   const maxAniso = renderer.capabilities.getMaxAnisotropy();
   const tex = (c) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; return t; };
-  function legendTexture(label, ratio, name) {
-    const S = 256, FINE = phone ? 1 : 1.5, w = S * ratio, c = document.createElement('canvas'); c.width = Math.round(w * FINE); c.height = S * FINE;
+  // Draws a cap's legend on canvas c, or on a new one. Setting the width also wipes it.
+  function legend(label, ratio, name, lower, c = document.createElement('canvas')) {
+    if (lower) { name = name?.toLowerCase(); if (!Array.isArray(label)) label = label.toLowerCase(); }
+    const S = 256, FINE = phone ? 1 : 1.5, w = S * ratio; c.width = Math.round(w * FINE); c.height = S * FINE;
     const x = c.getContext('2d'); x.strokeStyle = INK; x.scale(FINE, FINE);
     const L = 30, T = 28, draw = (text, y, h) => drawLegend(x, text, L, y, h);
+    const letter = (text, h) => /[a-z]/.test(text) ? draw(text, T - h * 0.2, h * 1.2) : draw(text, T, h);
     if (name) {            // a lit key: its letter, then its name, as large as the cap allows
-      const lines = name.split('\n'); let h = 46;
+      const lines = name.split('\n'); let h = lower ? 52 : 46;
       while (h > 24 && lines.some((l) => measureLegend(l, h) > w - L - 10)) h--;
-      draw(Array.isArray(label) ? label[1] : label, T, 60);
+      letter(Array.isArray(label) ? label[1] : label, 60);
       lines.forEach((l, i) => draw(l, (lines.length === 1 ? 160 : 118) + i * 60, h));
     }
     else if (Array.isArray(label)) { draw(label[0], T, 56); draw(label[1], 132, 56); }
     else if (label.length > 1) draw(label, T, 52);
-    else draw(label, T, 76);
-    return tex(c);
+    else letter(label, 76);
+    return c;
   }
 
   /* ---- layouts: 65%, US ANSI, Mac modifiers ---- */
@@ -139,20 +155,22 @@ export async function start() {
     NUM, L('QWERTYUIOP'), L('ASDFGHJKL'), [...L('ZXCVBNM'), ['Slash', ['?', '/']]], [['Escape', 'esc', 2], ['Space', '', 6]],
   ];
 
-  let board = null, keys = new Map(), capMeshes = [], boardW = 16, boardD = 5, phone = false;
+  const day = { ...BOARD, ...PLACES.office }, night = { ...BOARD, ...PLACES.home };
+  let atHome = root.classList.contains('at-home');
+  let board = null, keys = new Map(), capMeshes = [], keyLights = [], boardW = 16, boardD = 5, phone = false;
   const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
     const g = x.createRadialGradient(64, 64, 20, 64, 64, 64); g.addColorStop(0, 'rgba(250,176,92,1)'); g.addColorStop(0.62, 'rgba(250,160,70,.85)'); g.addColorStop(1, 'rgba(250,150,60,0)');   // Safari garbles a see-through red of 255
     x.fillStyle = g; x.fillRect(0, 0, 128, 128); return tex(c); })();
   const glowMat = new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false, toneMapped: false });
-  const wellMat = new THREE.MeshBasicMaterial({ color: 0xfff6e6, toneMapped: false });
+  const wellMat = new THREE.MeshBasicMaterial({ toneMapped: false });
   function buildBoard() {
     if (board) { scene.remove(board); board.traverse((o) => { if (o.userData.own) o.geometry.dispose(); if (o.userData.own && o.material.map) { o.material.map.dispose(); o.material.dispose(); } }); }
-    board = new THREE.Group(); keys = new Map(); capMeshes = [];
+    board = new THREE.Group(); keys = new Map(); capMeshes = []; keyLights = [];
     const rows = phone ? PHONE : DESKTOP;
     boardW = Math.max(...rows.map((r) => r.reduce((a, k) => a + (k[2] || 1), 0))); boardD = rows.length;
-    const caseMesh = new THREE.Mesh(slab(boardW + 0.5, 0.5, boardD + 0.5, 0.08), new THREE.MeshStandardMaterial({ color: BOARD.caseColor, roughness: 0.62 }));
+    const caseMesh = new THREE.Mesh(slab(boardW + 0.5, 0.5, boardD + 0.5, 0.08), caseMat);
     caseMesh.castShadow = caseMesh.receiveShadow = true; board.add(caseMesh);
-    const plate = new THREE.Mesh(new THREE.PlaneGeometry(boardW + 0.12, boardD + 0.12), new THREE.MeshStandardMaterial({ color: BOARD.plateColor, roughness: 0.8 }));
+    const plate = new THREE.Mesh(new THREE.PlaneGeometry(boardW + 0.12, boardD + 0.12), plateMat);
     plate.rotation.x = -Math.PI / 2; plate.position.y = 0.004; plate.receiveShadow = true; board.add(plate);
     rows.forEach((row, ri) => {
       const rw = row.reduce((a, k) => a + (k[2] || 1), 0);
@@ -160,11 +178,13 @@ export async function start() {
       for (const [code, label, wu = 1] of row) {
         const item = ITEMS[code], lit = !!item || code === LIST_KEY.code, sh = capShape(wu, ri), g = new THREE.Group();
         const cap = new THREE.Mesh(capGeo(wu, ri), capMat); cap.castShadow = cap.receiveShadow = true; cap.userData.code = code; g.add(cap); capMeshes.push(cap);
-        let legMat = null;
+        let legMat = null, print = null;
         if (label) {
           const pg = new THREE.PlaneGeometry(sh.hwT * 2, sh.hdT * 2, wu >= 3 ? 1 : 12, 2); pg.rotateX(-Math.PI / 2);
           const p = pg.attributes.position; for (let i = 0; i < p.count; i++) { p.setY(i, sh.topY(p.getX(i), p.getZ(i)) + 0.012); p.setZ(i, p.getZ(i) + ZSHIFT); }
-          legMat = new THREE.MeshBasicMaterial({ map: legendTexture(label, sh.hwT / sh.hdT, item ? item.cap : lit ? LIST_KEY.cap : null), transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+          const name = item ? item.cap : lit ? LIST_KEY.cap : null;
+          print = (at, c) => legend(code === at.accentKey ? '⊖' : label, sh.hwT / sh.hdT, name, at.lowercase, c);
+          legMat = new THREE.MeshBasicMaterial({ map: tex(print(atHome ? night : day)), transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
           const leg = new THREE.Mesh(pg, legMat); leg.userData.own = true; g.add(leg);
         }
         const cx = x + wu / 2, base = 0.07;
@@ -172,9 +192,9 @@ export async function start() {
         if (lit) {
           const glow = new THREE.Mesh(new THREE.PlaneGeometry(wu + 0.5, 1.5), glowMat); glow.rotation.x = -Math.PI / 2; glow.position.set(cx, 0.012, z); board.add(glow);
           const well = new THREE.Mesh(new THREE.PlaneGeometry(wu - 0.26, 0.74), wellMat); well.rotation.x = -Math.PI / 2; well.position.set(cx, 0.016, z); board.add(well);
-          const pl = new THREE.PointLight(0xff9a3c, 0.6, 1.6, 1.6); pl.position.set(cx, 0.14, z - 0.2); board.add(pl);
+          const pl = new THREE.PointLight(0xff9a3c, 0.6, 1.6, 1.6); pl.position.set(cx, 0.14, z - 0.2); board.add(pl); keyLights.push(pl);
         }
-        keys.set(code, { code, g, x: cx, z, wu, base, h: sh.h, item, lit, legMat, down: false, hover: 0, press: { x: 0, v: 0 }, lift: { x: 0, v: 0 }, liftT: 0, sink: { x: 0, v: 0 }, sinkT: 0, sinkAt: 0 });
+        keys.set(code, { code, g, x: cx, z, wu, base, h: sh.h, item, lit, legMat, print, lower: atHome, down: false, hover: 0, press: { x: 0, v: 0 }, lift: { x: 0, v: 0 }, liftT: 0, sink: { x: 0, v: 0 }, sinkT: 0, sinkAt: 0 });
         x += wu;
       }
     });
@@ -182,7 +202,7 @@ export async function start() {
   }
 
   // The sheet: a thin warm surface resting on the sunken key tops. It takes the same sun and shadows as the board.
-  const sheetPivot = new THREE.Group(), sheetMat = new THREE.MeshStandardMaterial({ color: 0xfbf7ee, roughness: 0.92, transparent: true, opacity: 0, emissive: 0xfff1d8, emissiveIntensity: 0.42, depthWrite: false });
+  const sheetPivot = new THREE.Group(), sheetMat = new THREE.MeshStandardMaterial({ roughness: 0.92, transparent: true, opacity: 0, emissive: 0xfff1d8, emissiveIntensity: 0.42, depthWrite: false });
   // A rounded panel with continuous corners: each corner is a quarter of a superellipse, like CSS corner-shape: squircle.
   const SHEET_R = 0.36;
   function panel(w, d, r) {
@@ -197,6 +217,41 @@ export async function start() {
   const sheetMesh = new THREE.Mesh(panel(1, 1, 0.1), sheetMat); sheetMesh.receiveShadow = true; sheetMesh.renderOrder = 2;
   sheetPivot.add(sheetMesh); sheetPivot.visible = false; scene.add(sheetPivot);
   const sheetS = { x: 0, v: 0 }; let sheetT = 0, sheetRect = null;
+
+  /* ---- office or home ---- */
+  const paint = [[scene.background, 'haze'], [scene.fog.color, 'haze'], [desk.material.color, 'deskColor'], [sky.color, 'sky'], [sky.groundColor, 'ground'], [front.color, 'fill'],
+    [caseMat.color, 'caseColor'], [plateMat.color, 'plateColor'], [capMat.color, 'capColor'], [wellMat.color, 'well'], [sheetMat.color, 'sheet']], other = new THREE.Color();
+  sun.color.set(day.main); lamp.color.set(night.main);
+  let evening = +atHome;                       // runs from 0 to 1 while the light changes
+  function setPlace() {
+    const e = evening, mix = (k) => day[k] + (night[k] - day[k]) * e;
+    for (const [c, k] of paint) c.set(day[k]).lerp(other.set(night[k]), e);
+    caseMat.roughness = mix('caseRough'); caseMat.metalness = mix('caseMetal');
+    sky.intensity = mix('skyPower'); front.intensity = mix('fillPower'); sheetMat.emissiveIntensity = mix('sheetGlow');
+    for (const l of keyLights) l.intensity = mix('keyPower');
+    sun.intensity = day.mainPower * Math.max(0, 1 - e * 2); lamp.intensity = night.mainPower * Math.max(0, e * 2 - 1);   // the sun goes down, then the lamp comes on
+    if (lamp.visible !== e > 0.5) keysMoved = true;          // the other light needs its shadows drawn
+    lamp.visible = e > 0.5; sun.visible = !lamp.visible;
+    // The legends change from left to right while it is darkest. Each is redrawn on its own canvas, so there is only ever one set.
+    for (const k of keys.values()) {
+      const home = e > 0.5 + k.x / boardW * 0.4; if (k.lower === home) continue;
+      k.lower = home; if (k.print) { k.print(home ? night : day, k.legMat.map.image); k.legMat.map.needsUpdate = true; }
+    }
+  }
+  // The other light needs its own shaders. They are compiled once the pointer or the focus reaches the switch.
+  let warm = false;
+  async function warmUp() {
+    const swap = () => { lamp.visible = !lamp.visible; sun.visible = !sun.visible; };
+    if (!warm) { warm = true; swap(); renderer.compile(scene, camera); swap(); }
+    while (!renderer.info.programs.every((/** @type {any} */ p) => p.isReady())) await new Promise((r) => setTimeout(r, 10));
+  }
+  for (const type of ['pointerover', 'focusin']) $('#bar .place').addEventListener(type, warmUp);
+  let goal = evening;
+  // PlaceSwitch.astro has changed html.at-home.
+  addEventListener('placechange', async () => {
+    const home = root.classList.contains('at-home'); if (home === atHome) return;
+    atHome = home; thock(); await warmUp(); goal = +atHome; wake();
+  });
 
   /* ---- camera ---- */
   let W = 1, H = 1;
@@ -408,7 +463,7 @@ export async function start() {
   $('#back').addEventListener('click', close);
   $('#fullView').addEventListener('click', () => fullView());
 
-  /* ---- sound: off by default; a soft, muted thock ---- */
+  /* ---- sound: off by default ---- */
   let audio = null, soundOn = false;
   $('#sound').addEventListener('click', (e) => {
     soundOn = !soundOn; e.currentTarget.setAttribute('aria-pressed', soundOn); e.currentTarget.textContent = 'Key sounds: ' + (soundOn ? 'on' : 'off');
@@ -416,15 +471,7 @@ export async function start() {
   });
   function thock(strength = 1) {
     if (!soundOn || !audio) return;
-    const t = audio.currentTime, n = Math.floor(audio.sampleRate * 0.07), buf = audio.createBuffer(1, n, audio.sampleRate), d = buf.getChannelData(0);
-    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 5);
-    const src = audio.createBufferSource(); src.buffer = buf;
-    const f = audio.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 420 + Math.random() * 120; f.Q.value = 0.6;
-    const g = audio.createGain(); g.gain.value = 0.3 * strength;
-    src.connect(f).connect(g).connect(audio.destination); src.start(t);
-    const o = audio.createOscillator(), og = audio.createGain(); o.type = 'sine';
-    o.frequency.setValueAtTime(118 + Math.random() * 14, t); o.frequency.exponentialRampToValueAtTime(62, t + 0.09);
-    og.gain.setValueAtTime(0.2 * strength, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.11); o.connect(og).connect(audio.destination); o.start(t); o.stop(t + 0.12);
+    SOUNDS[(atHome ? night : day).sound](audio, strength);
   }
 
   /* ---- keyboard ---- */
@@ -593,7 +640,7 @@ export async function start() {
     if (board && W === innerWidth && H === innerHeight) return;
     resizes++; W = innerWidth; H = innerHeight;
     const wantPhone = W < 720 && H > W;
-    if (wantPhone !== phone || !board) { phone = wantPhone; buildBoard(); }
+    if (wantPhone !== phone || !board) { phone = wantPhone; buildBoard(); setPlace(); }
     renderer.setSize(W, H, false);
     wide = computeWide(); computeArea(); fullView(); Object.assign(look, lookT);
     if (openCode && keys.get(openCode)) { const c = openCode; openCode = null; const rm = reduced.matches; flyTo(wide, 0); open(c); visits.pop(); if (!rm) { /* re-run the reveal for the new size */ } }
@@ -611,6 +658,7 @@ export async function start() {
     let active = dirty > 0, bobbing = false; if (dirty > 0) dirty--;
     const rm = reduced.matches, time = now / 1000;
     animTime += dt; if (tasks.length) { const due = tasks.filter((t) => t.at <= animTime); tasks = tasks.filter((t) => t.at > animTime); due.forEach((t) => t.fn()); active = true; }
+    if (evening !== goal) { evening = rm ? goal : THREE.MathUtils.clamp(evening + (goal ? dt : -dt) / 0.9, 0, 1); setPlace(); active = true; }
     if (tween) {
       tween.t = Math.min(1, tween.t + dt / tween.dur); const e = tween.curve(tween.t), f = tween.from, t = tween.to;
       cur.pos.lerpVectors(f.pos, t.pos, e); cur.pos.y += Math.sin(Math.PI * e) * tween.arc;

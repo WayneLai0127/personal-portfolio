@@ -53,7 +53,7 @@ const lifted = keyFor(path)
     align-items: flex-end;
     justify-content: center;
     padding: 13rem 1.25rem 4rem;
-    background: linear-gradient(180deg, transparent, #a9b5a1 11rem, #81977f 26rem);
+    background: var(--desktop);
     overflow: hidden;
   }
   .board {
@@ -69,11 +69,11 @@ const lifted = keyFor(path)
     padding: calc(var(--edge) + var(--gap) / 2);
     border-radius: calc(2.05cqw * var(--squircle));
     corner-shape: squircle;
-    background: #dcd8cd;
+    background: var(--case);
     box-shadow:
-      inset 0 0 0 0.75cqw #faf8f3,
-      0 0.5cqw 0 #d2cec2,
-      2.2cqw 2.6cqw 3.4cqw -0.6cqw rgb(28 48 38 / 0.5);
+      inset 0 0 0 0.75cqw var(--case-rim),
+      0 0.5cqw 0 var(--case-side),
+      2.2cqw 2.6cqw 3.4cqw -0.6cqw var(--shade);
   }
   .row {
     display: flex;
@@ -92,8 +92,8 @@ const lifted = keyFor(path)
     padding: 0.55cqw 0.6cqw;
     border-radius: calc(0.75cqw * var(--squircle));
     corner-shape: squircle;
-    background: linear-gradient(160deg, #fff, #f7f5ef);
-    box-shadow: 0 0.28cqw 0 #c4c0b4;
+    background: var(--key);
+    box-shadow: 0 0.28cqw 0 var(--key-side);
     color: #141414;
     font-size: 1.35cqw;
     line-height: 1;
@@ -108,16 +108,16 @@ const lifted = keyFor(path)
   .lit {
     z-index: 0;
     box-shadow:
-      0 0.28cqw 0 #c4c0b4,
+      0 0.28cqw 0 var(--key-side),
       0 0 0.9cqw 0.35cqw #ffb054;
     transition: transform 0.12s, box-shadow 0.12s;
   }
   .lit:hover,
   .lit:active {
-    background: #fff;
+    background: var(--key-over);
     transform: translateY(0.22cqw);
     box-shadow:
-      0 0.06cqw 0 #c4c0b4,
+      0 0.06cqw 0 var(--key-side),
       0 0 1.3cqw 0.6cqw #ffa53d;
   }
   .key:focus-visible {
@@ -154,9 +154,9 @@ const lifted = keyFor(path)
       --gap: 1.1cqw;
       border-radius: calc(4.65cqw * var(--squircle));
       box-shadow:
-        inset 0 0 0 1.6cqw #faf8f3,
-        0 1cqw 0 #d2cec2,
-        3cqw 4cqw 6cqw -1cqw rgb(28 48 38 / 0.5);
+        inset 0 0 0 1.6cqw var(--case-rim),
+        0 1cqw 0 var(--case-side),
+        3cqw 4cqw 6cqw -1cqw var(--shade);
     }
     .wide {
       display: none;
@@ -170,7 +170,7 @@ const lifted = keyFor(path)
       height: calc(var(--u) * 1.2);
       padding: 0;
       border-radius: calc(1.7cqw * var(--squircle));
-      box-shadow: 0 0.8cqw 0 #c4c0b4;
+      box-shadow: 0 0.8cqw 0 var(--key-side);
     }
     .key {
       font-size: 3.6cqw;
@@ -180,7 +180,7 @@ const lifted = keyFor(path)
     }
     .lit {
       box-shadow:
-        0 0.8cqw 0 #c4c0b4,
+        0 0.8cqw 0 var(--key-side),
         0 0 2cqw 0.9cqw #ffb054;
     }
   }

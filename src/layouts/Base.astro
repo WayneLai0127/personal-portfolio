@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css'
 import '../styles/simple.css'
+import PlaceSwitch from '../components/PlaceSwitch.astro'
 import { previewFor } from '../data/previews'
 import { site } from '../data/site'
 import { structuredData, type Article } from '../data/structured'
@@ -24,6 +25,16 @@ const preview = previewFor(Astro.url.pathname)
 <html lang={lang}>
   <head>
     <meta charset="utf-8" />
+    <script is:inline>
+      {
+        let place
+        try {
+          place = localStorage.getItem('place')
+        } catch {}
+        const home = place ? place === 'home' : matchMedia('(prefers-color-scheme: dark)').matches
+        document.documentElement.classList.toggle('at-home', home)
+      }
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script is:inline>
       // Simple view: /?plain turns it on, /?keyboard turns it off, and the choice is remembered.
@@ -76,6 +87,7 @@ const preview = previewFor(Astro.url.pathname)
       <a class="site-name" href="/">Wayne Lai</a>
       <a class="view-switch to-simple" href="?plain" data-switch>Simple view</a>
       <a class="view-switch to-keyboard" href="?keyboard" data-switch>Keyboard view</a>
+      <PlaceSwitch />
       <nav aria-label="Site">
         <a href="/#pages">All pages</a>
         <a href="/resume">Resume</a>

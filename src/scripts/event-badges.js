@@ -2,6 +2,7 @@
    Self-contained: init(container, data) -> instance, destroy(container).
    It injects its own styles, listens on the container (plus one document keydown for E / Esc) and removes all of it on destroy. */
 import keyE from '../assets/key-e.webp?url';
+import keyEHome from '../assets/key-e-home.webp?url';
 
   const CSS = `
 .eb-root { --ink:#171614; --ink-soft:#55524c; --paper:#fbfaf6; --line:#dedbd2;
@@ -110,6 +111,20 @@ import keyE from '../assets/key-e.webp?url';
 .eb-still .eb-flipped .eb-back { display:block; }
 .eb-still .eb-flipped .eb-front { display:none; }
 .eb-still .eb-badge, .eb-still .eb-cap { cursor:pointer; }
+
+/* home: the same badges by lamplight. The badges stay paper; the wall and the text on it change. */
+.at-home .eb-root { --paper:#f8eedb;
+  background:radial-gradient(75% 85% at 66% 40%, #5f7d64 0%, rgba(95,125,100,0) 100%), linear-gradient(180deg, #1b2621 0%, #263a2f 60%, #31473a 100%); }
+.at-home .eb-head { color:#f8ecd8; }
+.at-home .eb-head p { color:#e6d8c0; }
+.at-home .eb-head li { border-color:rgba(248,236,216,.22); }
+.at-home .eb-head li span { color:#cfc3ad; }
+.at-home .eb-cap img { filter:drop-shadow(9px 13px 9px rgba(0,0,0,.4)); }
+.at-home .eb-empty { background:repeating-linear-gradient(135deg, #f8eedb 0 5.2cqw, #efe3cb 5.2cqw 5.6cqw); }
+.at-home .eb-veil { background:rgba(14,21,17,.8); }
+.at-home .eb-bar button { background:#f8eedb; }
+.at-home .eb-caption { background:#f8ecd8; color:var(--ink); }
+.at-home .eb-root :is(.eb-cap, .eb-front, .eb-bar button):focus-visible { outline-color:#ffad4d; }
 `;
 
   const RATIO = 0.65;                 // badge width / height (both real badges measure about this)
@@ -144,7 +159,7 @@ import keyE from '../assets/key-e.webp?url';
         <p class="eb-hint"></p>
       </div>
       <button class="eb-cap" type="button" aria-label="Shake the E key to shuffle the badges">
-        <img src="${keyE}" alt="" draggable="false">
+        <img alt="" draggable="false">
       </button>
       <div class="eb-list" role="list"></div>
       <div class="eb-veil"></div>
@@ -154,6 +169,8 @@ import keyE from '../assets/key-e.webp?url';
     container.append(root);
     const $ = s => root.querySelector(s);
     const canvas = $('.eb-straps'), ctx = canvas.getContext('2d'), list = $('.eb-list'), capEl = $('.eb-cap');
+    const showPlace = () => { capEl.firstElementChild.src = document.documentElement.classList.contains('at-home') ? keyEHome : keyE; };
+    showPlace(); addEventListener('placechange', showPlace);
     const veil = $('.eb-veil'), bar = $('.eb-bar'), caption = $('.eb-caption'), live = $('.eb-live'), hint = $('.eb-hint');
     const say = t => { live.textContent = ''; setTimeout(() => { live.textContent = t; }, 30); };
 
@@ -436,7 +453,7 @@ import keyE from '../assets/key-e.webp?url';
       debug: () => ({ awake: !!raf, still, picked: picked ? picked.i : null, flipped: !!(picked && picked.flipped), rows, bw: Math.round(bw),
         order: badges.slice().sort((p, q) => p.slot - q.slot).map(b => b.i), pos: badges.map(b => [Math.round(b.x), Math.round(b.y), +b.phi.toFixed(3), +b.s.toFixed(3)]) }),
       destroy() { if (dead) return; dead = true; cancelAnimationFrame(raf); ro.disconnect(); mq.removeEventListener('change', onMq);
-        document.removeEventListener('keydown', onKey, true); document.removeEventListener('visibilitychange', onVis); root.remove(); instances.delete(container);
+        document.removeEventListener('keydown', onKey, true); document.removeEventListener('visibilitychange', onVis); removeEventListener('placechange', showPlace); root.remove(); instances.delete(container);
         if (!instances.size && styleEl) { styleEl.remove(); styleEl = null; } },
     };
     instances.set(container, inst);
