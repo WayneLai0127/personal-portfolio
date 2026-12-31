@@ -1,6 +1,5 @@
 /* EventBadges: the lanyard bunch that hangs under the lifted E cap.
-   Self-contained: init(container, data) -> instance, destroy(container).
-   It injects its own styles, listens on the container (plus one document keydown for E / Esc) and removes all of it on destroy. */
+   init(container, data) hangs them in the container. It injects its own styles and listens for E, F and Esc on the document. */
 import keyE from '../assets/key-e.webp?url';
 import keyEHome from '../assets/key-e-home.webp?url';
 
@@ -135,15 +134,9 @@ import keyEHome from '../assets/key-e-home.webp?url';
   const markZh = html => html.replace(/[\u4e00-\u9fff]+/g, '<span lang="zh-Hant">$&</span>');
   const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16); const f = c => Math.round(clamp(k < 0 ? c * (1 + k) : c + (255 - c) * k, 0, 255));
     return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; };
-  const fmtDate = (iso, long) => { if (!iso) return ''; const d = new Date(iso + 'T00:00:00'); return isNaN(d) ? iso : d.toLocaleDateString('en-GB', { day: 'numeric', month: long ? 'long' : 'short', year: 'numeric' }); };
 
-  const instances = new Map();
-  let styleEl = null;
-
-  function init(container, data, opts = {}) {
-    if (instances.has(container)) destroy(container);
-    if (!styleEl) { styleEl = document.createElement('style'); styleEl.id = 'eb-style'; styleEl.textContent = CSS; document.head.append(styleEl); }
-    const shakeKey = (opts.shakeKey || 'e').toLowerCase();
+export function init(container, data) {
+    const styleEl = document.createElement('style'); styleEl.textContent = CSS; document.head.append(styleEl);
     const mq = matchMedia('(prefers-reduced-motion: reduce)');
     let still = mq.matches;
 
@@ -182,17 +175,17 @@ import keyEHome from '../assets/key-e-home.webp?url';
       const name = d.empty ? 'Empty slot' : d.name;
       const where = [d.place, d.city].filter(Boolean).join(', ');
       const front = d.empty ? '<span class="eb-empty"><b>next badge</b><span>empty slot</span></span>'
-        : d.photo ? `<img src="${esc((opts.assetBase || '') + d.photo)}" alt="" draggable="false">`
-        : `<span class="eb-print"><b>${esc(d.name)}</b><span>${esc(fmtDate(d.date))}${d.city ? '<br>' + esc(d.city) : ''}</span></span>`;
-      const back = d.empty ? '<h3>Next badge</h3><p>This slot is empty.</p><p>Wayne has been to more events since 2023. Their badges will hang here once the photos are in.</p>'
-        : `<h3>${esc(d.name)}</h3><dl>${d.date ? `<div><dt>When</dt><dd><time datetime="${esc(d.date)}">${esc(fmtDate(d.date, true))}</time></dd></div>` : ''}${where ? `<div><dt>Where</dt><dd>${markZh(esc(where))}</dd></div>` : ''}</dl>`
+        : d.photo ? `<img src="${esc(d.photo)}" alt="" draggable="false">`
+        : `<span class="eb-print"><b>${esc(d.name)}</b><span>${esc(d.whenShort)}${d.city ? '<br>' + esc(d.city) : ''}</span></span>`;
+      const back = d.empty ? '<h3>Next badge</h3><p>This slot is empty. The next one hangs here.</p>'
+        : `<h3>${esc(d.name)}</h3><dl>${d.date ? `<div><dt>When</dt><dd><time datetime="${esc(d.date)}">${esc(d.when)}</time></dd></div>` : ''}${where ? `<div><dt>Where</dt><dd>${markZh(esc(where))}</dd></div>` : ''}</dl>`
           + (d.notes && d.notes.length ? `<p class="eb-nh">Notes</p><ul>${d.notes.map(n => `<li><a href="${esc(n.href)}">${esc(n.label)}</a></li>`).join('')}</ul>` : '');
       el.innerHTML = `<div class="eb-flip"><button type="button" class="eb-front">${front}</button>
         <div class="eb-back" tabindex="-1" role="group" aria-label="Back of badge: ${esc(name)}" inert>${back}</div></div><span class="eb-clip"></span>`;
       list.append(el);
-      const b = { d, i, el, btn: el.querySelector('.eb-front'), back: el.querySelector('.eb-back'), strap, strapEdge: shade(strap, -0.3), stripe: d.stripe || null,
-        name, cap: d.empty ? 'Empty slot · next badge' : [d.name, fmtDate(d.date), d.city].filter(Boolean).join(' · '),
-        label: d.empty ? `Next badge, empty slot ${++empties} of ${emptyN}` : [d.name, fmtDate(d.date, true), d.city].filter(Boolean).join(', '),
+      const b = { d, i, el, btn: el.querySelector('.eb-front'), back: el.querySelector('.eb-back'), strap, strapEdge: shade(strap, -0.3),
+        name, cap: d.empty ? 'Empty slot · next badge' : [d.name, d.whenShort, d.city].filter(Boolean).join(' · '),
+        label: d.empty ? `Next badge, empty slot ${++empties} of ${emptyN}` : [d.name, d.when, d.city].filter(Boolean).join(', '),
         x: 0, y: 0, vx: 0, vy: 0, phi: 0, vphi: 0, s: 0.4, mx: 0, my: 0, mvx: 0, mvy: 0, slot: i, anc: i, tier: 0, hx: 0, hy: 0, tx: 0, L: 30, Lt: 30,
         picked: false, flipped: false, returning: false, hover: false };
       b.btn.setAttribute('aria-label', b.label + '. Open badge');
@@ -201,16 +194,17 @@ import keyEHome from '../assets/key-e-home.webp?url';
     const N = badges.length;
 
     // ---- layout -------------------------------------------------------------------------------
-    let W = 0, H = 0, narrow = false, short = false, capW = 150, capH = 112, capY = 26, ancY = 0, W0 = 340, H0 = 523, bw = 150, bh = 230, s0 = 0.44, rows = 1, pitch = 100, stageY = 40;
+    let W = 0, H = 0, left = 0, cx = 0, narrow = false, short = false, capW = 150, capH = 112, capY = 26, ancY = 0, W0 = 340, H0 = 523, bw = 150, bh = 230, s0 = 0.44, rows = 1, pitch = 100, stageY = 40;
     const cap = { x: 0, y: 0, vx: 0, vy: 0, drag: false };
     let picked = null, grab = null, suppressClick = false, lastShuffle = 0;
     const shuffled = n => { const a = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-    const anchor = b => { const span = Math.min(capW * 0.56, (N - 1) * 15); return { x: W / 2 + cap.x + (N > 1 ? (b.anc / (N - 1) - 0.5) * span : 0), y: ancY + cap.y }; };
-    const restAnchor = b => { const span = Math.min(capW * 0.56, (N - 1) * 15); return { x: W / 2 + (N > 1 ? (b.anc / (N - 1) - 0.5) * span : 0), y: ancY }; };
+    const anchor = b => { const span = Math.min(capW * 0.56, (N - 1) * 15); return { x: cx + cap.x + (N > 1 ? (b.anc / (N - 1) - 0.5) * span : 0), y: ancY + cap.y }; };
+    const restAnchor = b => { const span = Math.min(capW * 0.56, (N - 1) * 15); return { x: cx + (N > 1 ? (b.anc / (N - 1) - 0.5) * span : 0), y: ancY }; };
 
     function layout() {
       W = root.clientWidth; H = root.clientHeight; narrow = W < 620;
       short = W < 900 || (W < 1150 && H < 760);      // no room for the list beside the badges
+      left = short ? 0 : 320; cx = (left + W) / 2;      // the badges hang to the right of the list
       root.classList.toggle('eb-narrow', narrow); root.classList.toggle('eb-short', short); root.classList.toggle('eb-still', still);
       hint.innerHTML = still ? 'Pick a badge to look closer.' : 'Pull one, pick it to look closer, or shake the <kbd>E</kbd>.';
       const dpr = Math.min(2, devicePixelRatio || 1); canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -220,15 +214,15 @@ import keyEHome from '../assets/key-e-home.webp?url';
       stageY = Math.max(18, (H - H0 - 78) / 2 + 6);
       bar.style.top = Math.min(H - 54, stageY + H0 + 18) + 'px';
       caption.style.bottom = '14px';
-      const top0 = ancY, bot = H - 48, availH = bot - top0, m = narrow ? 30 : still && W > 1100 ? 350 : 40;   // the still grid keeps clear of the heading
+      const top0 = ancY, bot = H - 48, availH = bot - top0, m = narrow ? 30 : 40;
       const bwMax = Math.min(narrow ? 104 : 158, W0);
       const fits = (w, overlap) => {                   // can N badges of width w hang here? sets homes when they can
         bw = w; bh = w / RATIO; const strapMin = Math.max(54, bh * 0.4);
         if (still) {                                   // tidy rows, nothing overlaps
-          const g = bw * 0.14, cols = Math.max(1, Math.min(N, Math.floor((W - 2 * m + g) / (bw + g)))), r = Math.ceil(N / cols), g2 = bh * 0.2;
+          const g = bw * 0.14, cols = Math.max(1, Math.min(N, Math.floor((W - left - 2 * m + g) / (bw + g)))), r = Math.ceil(N / cols), g2 = bh * 0.2;
           const slack = availH - (strapMin + r * bh + (r - 1) * g2); if (slack < 0) return false;
           badges.forEach(b => { const row = Math.floor(b.slot / cols), inRow = Math.min(cols, N - row * cols), col = b.slot - row * cols;
-            b.tier = row; b.hx = W / 2 + (col - (inRow - 1) / 2) * (bw + g); b.hy = top0 + strapMin + slack * 0.3 + row * (bh + g2); });
+            b.tier = row; b.hx = cx + (col - (inRow - 1) / 2) * (bw + g); b.hy = top0 + strapMin + slack * 0.3 + row * (bh + g2); });
           rows = r; pitch = bw + g; return true;
         }
         // a fanned bunch: neighbours alternate strap length, longer straps hang in front
@@ -236,11 +230,11 @@ import keyEHome from '../assets/key-e-home.webp?url';
         for (let r = 1; r <= rmax; r++) {
           const spare = availH - strapMin - (r - 1) * bh * 0.5 - bh, vp = r > 1 ? Math.min(bh * 0.76, bh * 0.5 + 0.5 * spare / (r - 1)) : 0;   // show more of each badge when there is room
           const slack = availH - strapMin - (r - 1) * vp - bh, top = strapMin + slack * 0.42;
-          const maxSpan = Math.min(W - 2 * m - bw, 2.5 * (top + 0.3 * bh) + capW);
+          const maxSpan = Math.min(W - left - 2 * m - bw, 2.5 * (top + 0.3 * bh) + capW);
           const dx = N > 1 ? Math.min(bw * 1.07, maxSpan / (N - 1)) : 0, need = N > 1 ? Math.ceil(bw * overlap / dx - 0.02) : 1;
           if (need > r) continue;
           rows = r; pitch = dx;
-          badges.forEach(b => { b.tier = b.slot % r; b.hx = W / 2 + (b.slot - (N - 1) / 2) * dx; b.hy = top0 + top + b.tier * vp; });
+          badges.forEach(b => { b.tier = b.slot % r; b.hx = cx + (b.slot - (N - 1) / 2) * dx; b.hy = top0 + top + b.tier * vp; });
           return true;
         }
         return false;
@@ -309,7 +303,7 @@ import keyEHome from '../assets/key-e-home.webp?url';
 
     // ---- drawing ------------------------------------------------------------------------------
     function render() {
-      capEl.style.transform = `translate(${(W / 2 + cap.x - capW / 2).toFixed(2)}px,${(capY + cap.y).toFixed(2)}px) rotate(${clamp(cap.vx * 0.00016, -0.22, 0.22).toFixed(4)}rad)`;
+      capEl.style.transform = `translate(${(cx + cap.x - capW / 2).toFixed(2)}px,${(capY + cap.y).toFixed(2)}px) rotate(${clamp(cap.vx * 0.00016, -0.22, 0.22).toFixed(4)}rad)`;
       ctx.clearRect(0, 0, W, H);
       const order = badges.slice().sort((p, q) => (p.picked - q.picked) || (p.tier - q.tier));
       const sw = clamp(bw * 0.105, 7, 17);
@@ -323,21 +317,20 @@ import keyEHome from '../assets/key-e-home.webp?url';
         ctx.strokeStyle = b.strap; ctx.lineWidth = sw - 2.4; ctx.stroke();
         ctx.setLineDash([1.4, 2.2]); ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.stroke();           // weave
         ctx.setLineDash([]); ctx.strokeStyle = 'rgba(255,240,210,.2)'; ctx.lineWidth = 1; path(-sw * 0.28, 0); ctx.stroke(); // lit edge
-        if (b.stripe) { path(0, 0); ctx.strokeStyle = b.stripe; ctx.lineWidth = sw * 0.2; ctx.stroke(); }
       }
     }
 
     // ---- loop: runs only while something is moving and the tab is visible --------------------------
-    let raf = 0, last = 0, calm = 0, dead = false;
+    let raf = 0, last = 0, calm = 0;
     function frame(t) {
-      raf = 0; if (dead) return;
+      raf = 0;
       let dt = Math.min(0.034, (t - last) / 1000 || 0.016); last = t;
       for (let n = Math.ceil(dt / 0.006), h = dt / n; n > 0; n--) step(h);
       render();
       calm = energy() < 6 && !grab && !cap.drag ? calm + dt : 0;
       if (calm < 0.35) raf = requestAnimationFrame(frame);
     }
-    function wake() { if (dead) return; if (still) { settleNow(); render(); return; } calm = 0; if (!raf && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+    function wake() { if (still) { settleNow(); render(); return; } calm = 0; if (!raf && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } }
     const onVis = () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else wake(); };
 
     // ---- actions ------------------------------------------------------------------------------
@@ -412,16 +405,16 @@ import keyEHome from '../assets/key-e-home.webp?url';
     on($('.eb-do-flip'), 'click', flip); on($('.eb-do-back'), 'click', putBack);
 
     const onKey = e => {
-      if (dead || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
       const t = e.target, typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
       if (typing) return;
-      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      const k = e.key;
       if (picked) {
         if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); putBack(); }
-        else if (k === 'f' && root.contains(document.activeElement)) { e.preventDefault(); flip(); }
+        else if (e.code === 'KeyF' && root.contains(document.activeElement)) { e.preventDefault(); flip(); }
         return;
       }
-      if (k === shakeKey && !e.repeat) { e.preventDefault(); shake(); return; }
+      if (e.code === 'KeyE' && !e.repeat) { e.preventDefault(); shake(); return; }
       const cur = badges.find(b => b.btn === document.activeElement);
       const dir = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[k];
       if (dir || k === 'Home' || k === 'End') {
@@ -447,17 +440,4 @@ import keyEHome from '../assets/key-e-home.webp?url';
       render(); wake();
     });
     ro.observe(root);
-
-    const inst = {
-      shake: () => shake(), putBack, root,
-      debug: () => ({ awake: !!raf, still, picked: picked ? picked.i : null, flipped: !!(picked && picked.flipped), rows, bw: Math.round(bw),
-        order: badges.slice().sort((p, q) => p.slot - q.slot).map(b => b.i), pos: badges.map(b => [Math.round(b.x), Math.round(b.y), +b.phi.toFixed(3), +b.s.toFixed(3)]) }),
-      destroy() { if (dead) return; dead = true; cancelAnimationFrame(raf); ro.disconnect(); mq.removeEventListener('change', onMq);
-        document.removeEventListener('keydown', onKey, true); document.removeEventListener('visibilitychange', onVis); removeEventListener('placechange', showPlace); root.remove(); instances.delete(container);
-        if (!instances.size && styleEl) { styleEl.remove(); styleEl = null; } },
-    };
-    instances.set(container, inst);
-    return inst;
   }
-  function destroy(container) { const i = instances.get(container); if (i) i.destroy(); }
-export { init, destroy };

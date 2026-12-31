@@ -6,7 +6,7 @@ export interface Job {
   links?: { label: string; href: string }[]
 }
 
-// Newest first. The timeline and the resume both use this list.
+// Newest first. The timeline, the resume and the number keys use this list.
 export const jobs: Job[] = [
   { time: '2023/12 to present', title: 'Backend developer, unofficial tool guy', place: '97 Technology' },
   {
@@ -15,7 +15,12 @@ export const jobs: Job[] = [
     place: 'Brilltek Technology',
     text: 'Worked on the backend of a customer management system (CRM) and on an IoT project. Also wrote scripts that kept ticket status in sync between GitLab and Notion.'
   },
-  { time: '2021/09 to 2022/06', title: 'Intern assistant engineer', place: 'Tankong Precision Technology' }
+  {
+    time: '2021/09 to 2022/06',
+    title: 'Intern assistant engineer',
+    place: 'Tankong Precision Technology',
+    text: "Automated the collection of tariff data and linked it to the company's Digiwin ERP system. Automated the sales team's daily and monthly reports. Also collected data from external CRM systems that were hard to automate."
+  }
 ]
 
 export const degree: Job = {

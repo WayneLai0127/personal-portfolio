@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets'
-import { events } from '../data/events'
+import { days, events } from '../data/events'
 import { pages } from '../data/site'
 
 interface Props {
@@ -9,18 +9,17 @@ interface Props {
 const { photos = false } = Astro.props
 const titles = new Map(pages.flatMap((page) => [page, ...(page.children ?? [])]).map(({ href, title }) => [href, title]))
 const Title = photos ? 'h2' : 'h3'
-const day = (date: string) => new Date(date).toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' })
-const list = events.map(({ notes = [], ...event }) => ({ ...event, main: notes[0], more: notes.slice(1) }))
+const list = events.map(({ notes = [], ...event }) => ({ ...event, when: days(event), main: notes[0], more: notes.slice(1) }))
 ---
 
 <ul class="events" role="list">
   {
-    list.map(({ name, date, place, city, photo, main, more }) => (
+    list.map(({ name, date, when, place, city, photo, main, more }) => (
       <li>
         {photos && photo && <Image src={photo} alt={`${name} badge`} width={640} />}
         <div>
           <Title>{main ? <a href={main.href}>{titles.get(main.href) ?? name}</a> : name}</Title>
-          <p><time datetime={date}>{day(date)}</time>, <span lang="zh-Hant">{place}</span>, {city}</p>
+          <p><time datetime={date}>{when}</time>, <span lang="zh-Hant">{place}</span>, {city}</p>
           {more.length > 0 && (
             <ul>
               {more.map(({ label, href }) => <li><a href={href}>{titles.get(href) ?? label}</a></li>)}

@@ -2,11 +2,13 @@
 import { getImage } from 'astro:assets'
 import Base from '../../layouts/Base.astro'
 import EventList from '../../components/EventList.astro'
-import { emptySlots, events } from '../../data/events'
+import { days, emptySlots, events } from '../../data/events'
 
 const badges = await Promise.all(
   events.map(async ({ photo, ...event }) => ({
     ...event,
+    when: days(event),
+    whenShort: days(event, 'short'),
     ...(photo && { photo: (await getImage({ src: photo, width: 640 })).src })
   }))
 )
@@ -14,8 +16,8 @@ const slots = Array.from({ length: emptySlots }, () => ({ empty: true }))
 ---
 
 <Base
-  title="Conference badges: AWS Dev Day and GDG DevFest"
-  description="My badges from AWS Dev Day 2023 in Taipei and GDG DevFest Taichung 2023, with links to my notes from the talks, in Chinese."
+  title="Conference badges: AWS Summit, CYBERSEC, DevDays and DevFest"
+  description="My badges from AWS Summit Taipei, CYBERSEC, DevDays Asia, AWS Dev Day and GDG DevFest Taichung, 2023 to 2026, with links to my notes from two of them, in Chinese."
   full
 >
   <h1 class="visually-hidden">Conference badges</h1>
