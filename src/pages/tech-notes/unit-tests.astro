@@ -17,7 +17,7 @@ import order_model_test_ts from '../../snippets/order-model.test.ts.txt?raw'
     <code>proxyquire</code>, <code>chai</code>, <code>expect</code>, <code>mocha</code>, <code>jest</code>,
     <code>js</code>, <code>ts</code>
   </p>
-  <div class="contents">
+  <nav class="contents" aria-labelledby="table-of-contents">
     <div>
       <h2 id="table-of-contents">Table of Contents</h2>
       <ul>
@@ -51,7 +51,7 @@ import order_model_test_ts from '../../snippets/order-model.test.ts.txt?raw'
         <li><a href="#reference">Reference</a></li>
       </ul>
     </div>
-  </div>
+  </nav>
   <h2 id="preface">Preface</h2>
   <blockquote>
     <p>
@@ -74,7 +74,7 @@ import order_model_test_ts from '../../snippets/order-model.test.ts.txt?raw'
   <p>So I decided to learn about them and write a summary of my learning.</p>
   <p>Hope this helps you as well!</p>
   <h2 id="hierarchy-of-tests">Hierarchy of Tests</h2>
-  <Figure src="tech-notes/unit-tests/test-hierarchy.png" alt="Hierarchy of Tests">
+  <Figure src="tech-notes/unit-tests/test-hierarchy.png" alt="A pyramid with acceptance tests at the top, integration tests in the middle and unit tests at the wide base. Toward the top, tests cost more, run slower and are fewer.">
     Hierarchy of tests (image source: <a href="https://katalon.com/resources-center/blog/unit-testing">https://katalon.com/resources-center/blog/unit-testing</a>)
   </Figure>
   <hr />
@@ -181,7 +181,7 @@ import order_model_test_ts from '../../snippets/order-model.test.ts.txt?raw'
     <li>Misses the big picture.</li>
   </ul>
   <h2 id="types-of-test-doubles">Types of Test Doubles</h2>
-  <Figure src="tech-notes/unit-tests/test-double.png" alt="Test Doubles">
+  <Figure src="tech-notes/unit-tests/test-double.png" alt="Diagram of a fake: LoginService calls a FakeAccountDAO backed by a HashMap, in place of the real AccountDAO and its database.">
     Test Doubles (image source: <a href="https://blog.pragmatists.com/test-doubles-fakes-mocks-and-stubs-1a7491dfa3da">https://blog.pragmatists.com/test-doubles-fakes-mocks-and-stubs-1a7491dfa3da</a>)
   </Figure>
   <h3 id="introduction">Introduction</h3>
@@ -254,7 +254,7 @@ import order_model_test_ts from '../../snippets/order-model.test.ts.txt?raw'
     </li>
   </ul>
   
-  <div class="table"><table>
+  <div class="table" role="group" aria-label="Stub, spy and mock compared" tabindex="0"><table>
     <thead>
       <tr>
         <th>Test Double</th>
@@ -346,11 +346,12 @@ import order_model_test_ts from '../../snippets/order-model.test.ts.txt?raw'
     <li>
       <a
         href="https://medium.com/starbugs/unit-test-%E4%B8%AD%E7%9A%84%E6%9B%BF%E8%BA%AB-%E6%90%9E%E4%B8%8D%E6%B8%85%E6%A5%9A%E7%9A%84dummy-stub-spy-mock-fake-94be192d5c46"
+        lang="zh-Hant"
         >Unit Test 中的替身: 搞不清楚的Dummy、Stub、Spy、Mock、Fake</a
       >
     </li>
     <li>
-      <a href="https://mybaseball52.medium.com/nodejs-test-with-sinon-1-33818b767cbc"
+      <a href="https://mybaseball52.medium.com/nodejs-test-with-sinon-1-33818b767cbc" lang="zh-Hant"
         >Node.js 使用 Sinon 進行測試</a
       >
     </li>
@@ -382,10 +383,6 @@ import order_model_test_ts from '../../snippets/order-model.test.ts.txt?raw'
       font-size: 0.9375rem;
       line-height: 1.45;
     }
-    .contents > div {
-      position: sticky;
-      top: 2rem;
-    }
     .contents ~ :global(figure.full) {
       width: auto;
       margin-inline: 0;
@@ -400,6 +397,13 @@ import order_model_test_ts from '../../snippets/order-model.test.ts.txt?raw'
     }
     .contents a:is(:hover, :focus-visible) {
       text-decoration-color: var(--desk);
+    }
+  }
+  /* Focus cannot scroll to the last links of a sticky list taller than the window */
+  @media (min-width: 78rem) and (min-height: 34rem) {
+    .contents > div {
+      position: sticky;
+      top: 2rem;
     }
   }
 </style>

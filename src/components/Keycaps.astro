@@ -5,7 +5,7 @@ interface Props {
 const { labels } = Astro.props
 ---
 
-<ul aria-label="Written in">
+<ul role="list" aria-label="Written in">
   {labels.map((label) => <li>{label}</li>)}
 </ul>
 

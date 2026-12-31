@@ -8,7 +8,7 @@ import Figure from '../../../components/Figure.astro'
   <Cap />
   <h1>Serverless 大雜燴: 以 Google Cloud Platform 打造線上商店服務</h1>
 
-  <h2>Keywords</h2>
+  <h2 lang="en">Keywords</h2>
   <p>
     <code>Cloud Run</code>, <code>Pub/Sub</code>, <code>Artifact Registry</code>, <code>Spring Boot</code>,
     <code>Kotlin</code>, <code>Docker</code>, <code>Intellij IDEA</code>, <code>.http</code>, <code>Nyan Cat</code>
@@ -16,7 +16,7 @@ import Figure from '../../../components/Figure.astro'
 
   <h2>教材</h2>
   <p>
-    <a href="https://docs.google.com/document/d/1-fq7HqTk6X27vVJjxgJzfHLKvUCG5pSftPsK_VlzlKs/edit"
+    <a href="https://docs.google.com/document/d/1-fq7HqTk6X27vVJjxgJzfHLKvUCG5pSftPsK_VlzlKs/edit" lang="en"
       >tutorial (google-doc)</a
     >
   </p>
@@ -54,7 +54,7 @@ import Figure from '../../../components/Figure.astro'
   <p>資料儲存部分，為求快速先使用 h2 實作之 in memory DB</p>
 
   <h3>2. 專案結構</h3>
-  <Figure src="gdg-devfest-taichung-2023/system-architecture.png" alt="系統架構圖" />
+  <Figure src="gdg-devfest-taichung-2023/system-architecture.png" alt="講者站在黑板前，黑板上是系統架構：HTTP request 進入 checkout-service，資料存進 H2 資料庫，再透過 Pub/Sub 分送到 LINE、SMS 和 Email 通知" />
 
   <h3>3. GCP 建置基礎</h3>
   <ul>
@@ -62,14 +62,14 @@ import Figure from '../../../components/Figure.astro'
     <li>建立 Pub/Sub 基礎服務 (3xTopic &amp; 3xSubscription for Email/SMS/Line)</li>
   </ul>
 
-  <h2>Fun Facts of the day</h2>
+  <h2 lang="en">Fun Facts of the day</h2>
   <ul>
     <li>
       原來我們可以在 vscode 當中使用副檔名為 <code>.http</code> 的檔案， 以<code>###</code>做為分隔，定義各式<code
         >REST</code
       > http calling， 藉此與團隊開發成員共享 request 呼叫方法與格式
     </li>
-    <li>
+    <li lang="en">
       The cute progress bar cat in <code>vscode</code> is called <code>Nyan Cat</code>
       <a href="https://marketplace.visualstudio.com/items?itemName=zhengrenzhe.nyan-cat">(vscode extension link)</a>
     </li>

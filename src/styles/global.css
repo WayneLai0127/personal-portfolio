@@ -40,7 +40,7 @@ main { padding-top: 3rem; padding-bottom: 6rem; }
 h1, h2, h3, h4 { line-height: 1.25; text-wrap: balance; }
 h1 { font-size: clamp(2rem, 6vw, 3rem); letter-spacing: -.02em; margin: 0 0 2rem; }
 h2 { font-size: 1.6rem; margin: 3.5rem 0 1rem; }
-h3 { font-size: 1.2rem; margin: 2.25rem 0 .75rem; }
+h3, .as-h3 { font-size: 1.2rem; margin: 2.25rem 0 .75rem; }
 h4 { font-size: 1.0625rem; margin: 1.75rem 0 .5rem; }
 [id] { scroll-margin-top: 1.5rem; }
 blockquote { margin: 1.5rem 0; padding: .25rem 0 .25rem 1.25rem; border-left: 3px solid var(--desk); color: var(--soft); }
@@ -60,6 +60,7 @@ code { font: .9em var(--mono); background: var(--cap); border: 1px solid var(--l
 .code pre code { display: block; width: max-content; min-width: 100%; border: 0; background: none; padding: 0; font-size: 1em; }
 .code .line { display: inline-block; width: 100%; padding: 0 1rem; }
 .code .marked { background: var(--lit); }
+@media (forced-colors: active) { .code .marked { border-left: 4px solid; } }
 .code.numbers code { counter-reset: line; }
 .code.numbers .line::before { counter-increment: line; content: counter(line); display: inline-block; width: 1.5rem; margin-right: 1rem; text-align: right; color: var(--soft); }
 

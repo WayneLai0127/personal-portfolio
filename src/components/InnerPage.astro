@@ -93,7 +93,7 @@ const { kind = 'reading', ...head } = Astro.props
   .cap.word {
     font-size: 1.25rem;
   }
-  .inner:has(.key:focus) .cap {
+  .inner:has(.key.pressed) .cap {
     view-transition-name: none;
   }
 
@@ -262,7 +262,7 @@ const { kind = 'reading', ...head } = Astro.props
     padding-block: 1.5rem;
     border-block: 1px solid var(--line);
   }
-  .facts h3 {
+  .facts h2 {
     margin: 0 0 0.25rem;
     font-size: 1rem;
   }

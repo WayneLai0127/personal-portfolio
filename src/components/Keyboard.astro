@@ -1,12 +1,12 @@
 ---
 import Legend from './Legend.astro'
-import { currentPath, keyFor, rows } from './keys'
+import { currentPath, keyFor, labelFor, rows } from './keys'
 
 const path = currentPath(Astro.url)
 const lifted = keyFor(path)
 ---
 
-<nav class="desk" aria-label="All pages">
+<nav class="desk" aria-label="Pages on the keyboard" lang="en">
   <div class="board">
     <div class="case">
       {
@@ -18,7 +18,8 @@ const lifted = keyFor(path)
                 <Tag
                   class:list={['key', { wide: key.wide, word: key.legend.length > 1, lit: key.href, hole: key.legend === lifted.legend }]}
                   style={key.width && `--w: ${key.width}`}
-                  aria-label={Tag === 'a' ? key.name : undefined}
+                  aria-label={Tag === 'a' ? labelFor(key) : undefined}
+                  aria-current={Tag === 'a' && path.startsWith(`${key.href}/`) ? 'true' : undefined}
                   href={Tag === 'a' ? key.href : undefined}
                   aria-hidden={Tag === 'a' ? undefined : 'true'}
                 >
@@ -33,6 +34,17 @@ const lifted = keyFor(path)
     </div>
   </div>
 </nav>
+
+<script>
+  // The pressed key flies into the next page's cap. Safari does not focus a clicked link, so :focus cannot mark it.
+  document.querySelector('.desk')?.addEventListener('click', (event) => {
+    const { target, metaKey, ctrlKey, shiftKey } = event as MouseEvent
+    const key = (target as Element).closest('a.key')
+    if (!key || metaKey || ctrlKey || shiftKey) return
+    document.querySelector('.key.pressed')?.classList.remove('pressed')
+    key.classList.add('pressed')
+  })
+</script>
 
 <style>
   .desk {
@@ -113,7 +125,7 @@ const lifted = keyFor(path)
     outline: 3px solid var(--ink);
     outline-offset: 2px;
   }
-  .key:focus {
+  .key.pressed {
     view-transition-name: cap;
   }
   .hole,
@@ -175,6 +187,11 @@ const lifted = keyFor(path)
   @media (prefers-reduced-motion: reduce) {
     .lit {
       transition: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .key {
+      border: 1px solid;
     }
   }
 </style>

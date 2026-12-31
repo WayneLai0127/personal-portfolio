@@ -12,6 +12,10 @@ interface Props {
 }
 const { code, lang, file, mark = [], numbers = false } = Astro.props
 const marker = {
+  pre(node: any) {
+    node.properties.role = 'group'
+    node.properties['aria-label'] = file ? `Code: ${file}` : 'Code'
+  },
   line(node: any, line: number) {
     if (mark.includes(line)) this.addClassToHast(node, 'marked')
   }

@@ -44,4 +44,9 @@ export function keyFor(path: string): Key {
     href !== '/' && [href, ...also].some((page) => page && (path === page || path.startsWith(`${page}/`)))
   return rows.flat().find(owns) ?? esc
 }
+/** The accessible name starts with the words printed on the key, for people who speak to click. */
+export function labelFor({ name = '', cap = '' }: Key) {
+  const printed = cap.replace('-\n', '-').replace('\n', ' ')
+  return name.toLowerCase().includes(printed.toLowerCase()) ? name : `${printed}: ${name}`
+}
 export const currentPath = (url: URL) => url.pathname.replace(/\/$/, '')

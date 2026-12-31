@@ -20,7 +20,7 @@ const slots = Array.from({ length: emptySlots }, () => ({ empty: true }))
         {
           events.map((event) => (
             <li>
-              {event.name}, {event.date}, {event.place}
+              {event.name}, {event.date}, <span lang="zh-Hant">{event.place}</span>
               {event.notes?.map((note) => (
                 <>
                   {' '}

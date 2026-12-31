@@ -43,13 +43,13 @@ import Figure from '../components/Figure.astro'
   </ol>
 
   <h3>研究方法 - 系統流程圖</h3>
-  <Figure src="project-cs/system-diagram.png" alt="system diagram" />
+  <Figure src="project-cs/system-diagram.png" alt="兩階段流程圖。第一階段：彩色影像經影像分割與 VQ-GAN，嵌入訊息後產生建構式偽裝影像。第二階段：建構式偽裝影像與參數經 K-means 分群和 PCDIRDH，產生兩張偽裝影像" />
 
   <h3>研究方法 - 第一階段 single-base 藏密法</h3>
-  <Figure src="project-cs/algo-1.png" alt="第一階段 single-base 藏密法" />
+  <Figure src="project-cs/algo-1.png" alt="像素 23 複製成兩份，以 5 進制嵌入訊息 [0, 3]，變成 23 和 20，之後可還原出像素 23 與訊息 [0, 3]" />
 
   <h3>研究方法 - 第二階段雙影像可逆式藏密演算法</h3>
-  <Figure src="project-cs/algo-2.png" alt="第二階段雙影像可逆式藏密演算法" />
+  <Figure src="project-cs/algo-2.png" alt="以 3 進制、訊息 1 為例：像素 23.6 取 23，往上找到除以 3 餘 1 的 25；像素 23.4 取 24，往下找到 22" />
 
   <h3>實驗結果</h3>
 
@@ -57,11 +57,11 @@ import Figure from '../components/Figure.astro'
   <ul>
     <li>我們的演算法相比 4 篇文獻論文: 可提供更高的藏密量</li>
   </ul>
-  <Figure src="project-cs/result-1.png" alt="與 4 篇文獻論文的藏密量比較" />
+  <Figure src="project-cs/result-1.png" alt="兩張折線圖，比較我們的方法與 4 篇文獻論文在 baboon 影像上的藏密量（bpp）與影像品質（PSNR）。紅框標出我們的方法延伸到更高藏密量的部分，最高約 2.1 bpp" />
   <ul>
     <li>我們的演算法在實際藏密前，便可精確預測出藏密量與產出影像之變動量</li>
   </ul>
-  <Figure src="project-cs/result-2.png" alt="藏密量與影像變動量的預測結果" />
+  <Figure src="project-cs/result-2.png" alt="期望 MSE 的公式，以及 baboon 影像在六種進制組合下的預期與實際 MSE，誤差都在 0.1% 到 0.6% 之間" />
 
   <h4>RS偽裝偵測</h4>
   <ul>
@@ -71,10 +71,10 @@ import Figure from '../components/Figure.astro'
     <li>p 值接近 1：RS 偵測判定影像經過完整藏密。</li>
     <li>根據下表結果，我們的演算法在各參數組合下皆有能力抵抗RS偽裝偵測</li>
   </ul>
-  <Figure src="project-cs/result-3.png" alt="RS偽裝偵測結果" />
+  <Figure src="project-cs/result-3.png" alt="baboon、barbara、lena 三張影像在四種進制參數下的 p 值，介於 -0.03 到 0.15，都接近 0" />
 
   <h4>影像成果</h4>
-  <Figure src="project-cs/result-4-1.png" alt="影像成果的參數" />
+  <Figure src="project-cs/result-4-1.png" alt="影像成果的參數：7 進制、解析度 1024*672、嵌入量 299,335 個英文字、嵌入率 3.48 bpp、影像品質 PSNR 39.25" />
   <Figure
     src="project-cs/result-4-2.png"
     alt="Norway 原圖、影像分割圖、建構式偽裝影像，以及兩張偽裝影像"
