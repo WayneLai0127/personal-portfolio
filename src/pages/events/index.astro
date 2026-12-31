@@ -1,6 +1,7 @@
 ---
 import { getImage } from 'astro:assets'
 import Base from '../../layouts/Base.astro'
+import EventList from '../../components/EventList.astro'
 import { emptySlots, events } from '../../data/events'
 
 const badges = await Promise.all(
@@ -14,25 +15,8 @@ const slots = Array.from({ length: emptySlots }, () => ({ empty: true }))
 
 <Base title="Events" full>
   <h1 class="visually-hidden">Conference badges</h1>
-  <div id="badges" data-badges={JSON.stringify([...badges, ...slots])}>
-    <noscript>
-      <ul>
-        {
-          events.map((event) => (
-            <li>
-              {event.name}, {event.date}, <span lang="zh-Hant">{event.place}</span>
-              {event.notes?.map((note) => (
-                <>
-                  {' '}
-                  <a href={note.href}>{note.label}</a>
-                </>
-              ))}
-            </li>
-          ))
-        }
-      </ul>
-    </noscript>
-  </div>
+  <div id="badges" data-badges={JSON.stringify([...badges, ...slots])}></div>
+  <div id="list"><EventList photos /></div>
 </Base>
 
 <style>
@@ -41,15 +25,42 @@ const slots = Array.from({ length: emptySlots }, () => ({ empty: true }))
     flex: 1;
     min-height: 34rem;
   }
+  /* The list replaces the badges in simple view and without JavaScript. */
+  #list,
+  :global(.simple) #badges {
+    display: none;
+  }
+  :global(.simple) #list {
+    display: block;
+  }
+  :global(.simple) h1 {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0 0 2.5rem;
+    clip-path: none;
+    white-space: normal;
+  }
+  @media (scripting: none) {
+    #badges {
+      display: none;
+    }
+    #list {
+      display: block;
+      padding: 1.25rem;
+    }
+  }
 </style>
 
 <script>
   import { init } from '../../scripts/event-badges.js'
 
-  const container = document.getElementById('badges')!
-  init(container, JSON.parse(container.dataset.badges!))
+  if (!document.documentElement.classList.contains('simple')) {
+    const container = document.getElementById('badges')!
+    init(container, JSON.parse(container.dataset.badges!))
 
-  addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !e.defaultPrevented) location.assign('/')
-  })
+    addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !e.defaultPrevented) location.assign('/')
+    })
+  }
 </script>

@@ -25,6 +25,8 @@ pnpm preview  # serve the build
 | `src/scripts/keyboard.js` | The 3D keyboard, drawn with three.js |
 | `src/scripts/legends.js` | The lettering on the keys |
 | `src/scripts/event-badges.js` | The hanging badges on `/events` |
+| `src/styles/home.css` | The plain home page |
+| `src/styles/simple.css` | What the simple view changes on every page |
 | `src/layouts/Base.astro` | Page head, header and menu |
 | `src/components/` | Parts of the inner pages, such as `InnerPage` (the page frame), `Keyboard` (the board at the foot) and `Figure` (resized images) |
 | `src/assets/` | Images. The build resizes them and removes photo metadata, such as location |
@@ -32,7 +34,9 @@ pnpm preview  # serve the build
 
 ## The home page
 
-Browsers with WebGL 2 get the keyboard. Others get a plain page with the same text and links, which you can see at `/?plain`.
+Browsers with WebGL 2 get the keyboard. Others get a plain page with the same text and links.
+
+That plain page is also the home of the simple view. The "Simple view" button or `/?plain` turns it on, and "Keyboard view" or `/?keyboard` turns it off. The choice is remembered, and inner pages then leave out the keyboard and all motion.
 
 ## Add things
 

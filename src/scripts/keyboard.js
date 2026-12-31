@@ -1,22 +1,10 @@
+import * as THREE from 'three';
 import { BOARD, GROUP_NAME, ITEMS, LIST_KEY, ORDER, TIME, nameOf } from '../data/keyboard';
 import { drawLegend, measureLegend } from './legends.js';
 import { DEMOS, isTouch, reduced, visits } from './keyboard-demos.js';
 
 const $ = (s) => document.querySelector(s);
 const root = document.documentElement;
-let THREE;
-
-// index.astro has already checked for WebGL and set html.kb. Any failure here brings the plain page back.
-export async function run() {
-  if (isTouch) root.classList.add('kb-touch');
-  try {
-    THREE = await import('three');
-    start();
-  } catch (err) {
-    console.warn('Showing the plain page:', err);
-    root.classList.remove('kb', 'kb-focus');
-  }
-}
 
 function sheetHTML(code) {
   const it = ITEMS[code];
@@ -31,15 +19,21 @@ function sheetHTML(code) {
   return it.demo ? `<div class="pg"><div class="pg-text">${t}</div><div class="demo" id="demo">${DEMOS[it.demo].html}</div></div>` : `<div class="pg solo"><div class="pg-text">${t}</div></div>`;
 }
 
-function start() {
+// index.astro has already checked for WebGL, set html.kb. If this throws, it brings the plain page back.
+export async function start() {
   const stage = $('#stage');
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate = false;       // frame() asks for it when a key has moved
+  renderer.debug.checkShaderErrors = import.meta.env.DEV;   // the check waits for the compiler
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   stage.appendChild(renderer.domElement);
-  root.classList.add('kb');
+
+  // Most pixels are out of reach of most key lights. Three works out each of them anyway; this skips the ones that add nothing.
+  // If a later three words its shader differently, nothing is replaced and the picture stays the same, only slower.
+  THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replace(/(getPointLightInfo\([^}]*?)RE_Direct\(/, '$1if ( directLight.visible ) RE_Direct(');
 
   const HAZE = 0xe9e4da;
   const scene = new THREE.Scene();
@@ -51,10 +45,17 @@ function start() {
   const sun = new THREE.DirectionalLight(0xffdcb4, 3.2);
   sun.position.set(-11, 6.4, -6.5);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(4096, 4096);
-  Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 9, bottom: -12, near: 1, far: 50 });
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; sun.shadow.radius = 5;
   scene.add(sun, sun.target);
+  // The shadow map covers the board and the space its keys move in, and no more, so that it stays small.
+  function fitShadow() {
+    const TEXEL_X = 26 / 4096, TEXEL_Y = 21 / 4096, { camera: cam, mapSize } = sun.shadow, box = new THREE.Box3(), p = new THREE.Vector3();
+    cam.position.copy(sun.position); cam.lookAt(sun.target.position); cam.updateMatrixWorld();
+    for (const x of [-1, 1]) for (const y of [-0.6, 2.7]) for (const z of [-1, 1]) box.expandByPoint(p.set(x * (boardW / 2 + 0.6), y, z * (boardD / 2 + 0.8)).applyMatrix4(cam.matrixWorldInverse));
+    const x0 = Math.floor(box.min.x / TEXEL_X), x1 = Math.ceil(box.max.x / TEXEL_X), y0 = Math.floor(box.min.y / TEXEL_Y), y1 = Math.ceil(box.max.y / TEXEL_Y);
+    Object.assign(cam, { left: x0 * TEXEL_X, right: x1 * TEXEL_X, bottom: y0 * TEXEL_Y, top: y1 * TEXEL_Y, near: 1, far: 50 }); cam.updateProjectionMatrix();
+    mapSize.set(x1 - x0, y1 - y0); sun.shadow.map?.dispose(); sun.shadow.map = null;
+  }
   scene.add(new THREE.HemisphereLight(0xfaf9f6, 0xb9b5aa, 2.5));
   const front = new THREE.DirectionalLight(0xdfe9ff, 0.4); front.position.set(3, 6, 9); scene.add(front);
 
@@ -108,7 +109,7 @@ function start() {
   const maxAniso = renderer.capabilities.getMaxAnisotropy();
   const tex = (c) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; return t; };
   function legendTexture(label, ratio, name) {
-    const S = 256, FINE = 1.5, w = S * ratio, c = document.createElement('canvas'); c.width = Math.round(w * FINE); c.height = S * FINE;
+    const S = 256, FINE = phone ? 1 : 1.5, w = S * ratio, c = document.createElement('canvas'); c.width = Math.round(w * FINE); c.height = S * FINE;
     const x = c.getContext('2d'); x.strokeStyle = INK; x.scale(FINE, FINE);
     const L = 30, T = 28, draw = (text, y, h) => drawLegend(x, text, L, y, h);
     if (name) {            // a lit key: its letter, then its name, as large as the cap allows
@@ -140,7 +141,7 @@ function start() {
 
   let board = null, keys = new Map(), capMeshes = [], boardW = 16, boardD = 5, phone = false;
   const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
-    const g = x.createRadialGradient(64, 64, 20, 64, 64, 64); g.addColorStop(0, 'rgba(255,176,92,1)'); g.addColorStop(0.62, 'rgba(255,160,70,.85)'); g.addColorStop(1, 'rgba(255,150,60,0)');
+    const g = x.createRadialGradient(64, 64, 20, 64, 64, 64); g.addColorStop(0, 'rgba(250,176,92,1)'); g.addColorStop(0.62, 'rgba(250,160,70,.85)'); g.addColorStop(1, 'rgba(250,150,60,0)');   // Safari garbles a see-through red of 255
     x.fillStyle = g; x.fillRect(0, 0, 128, 128); return tex(c); })();
   const glowMat = new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false, toneMapped: false });
   const wellMat = new THREE.MeshBasicMaterial({ color: 0xfff6e6, toneMapped: false });
@@ -177,7 +178,7 @@ function start() {
         x += wu;
       }
     });
-    scene.add(board);
+    scene.add(board); fitShadow(); keysMoved = true;
   }
 
   // The sheet: a thin warm surface resting on the sunken key tops. It takes the same sun and shadows as the board.
@@ -246,15 +247,16 @@ function start() {
     return { rect, right, pose: { pos, tgt, ox, oy: 0, fov } };
   }
   const ease = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-  function flyTo(pose, dur, arc = 0) {
+  function flyTo(pose, dur, arc = 0, curve = ease) {
     if (reduced.matches) dur = 0;
-    if (dur <= 0) { cur.pos.copy(pose.pos); cur.tgt.copy(pose.tgt); cur.ox = pose.ox; cur.oy = pose.oy; cur.fov = pose.fov; tween = null; dirty = 3; return; }
-    tween = { from: { pos: cur.pos.clone(), tgt: cur.tgt.clone(), ox: cur.ox, oy: cur.oy, fov: cur.fov }, to: pose, t: 0, dur, arc };
+    if (dur <= 0) { cur.pos.copy(pose.pos); cur.tgt.copy(pose.tgt); cur.ox = pose.ox; cur.oy = pose.oy; cur.fov = pose.fov; tween = null; redraw(); return; }
+    tween = { from: { pos: cur.pos.clone(), tgt: cur.tgt.clone(), ox: cur.ox, oy: cur.oy, fov: cur.fov }, to: pose, t: 0, dur, arc, curve }; wake();
   }
   /* ---- pinch to zoom, drag to look around (opening view only) ----
-     look is the part of the opening view on screen: z is the zoom, x and y its top left corner in unzoomed pixels. */
-  const MIN_ZOOM = 0.5, MAX_ZOOM = 4, HOME = { x: 0, y: 0, z: 1 };
-  const look = { ...HOME }, lookT = { ...HOME };
+     look is the part of the opening view on screen: z is the zoom, x and y its top left corner in unzoomed pixels.
+     yaw and tilt swing the camera a little around whatever is in the middle of the screen. */
+  const MIN_ZOOM = 0.5, MAX_ZOOM = 4, MAX_YAW = 0.3, MAX_TILT = 0.24, HOME = { x: 0, y: 0, z: 1, yaw: 0, tilt: 0 };
+  const look = { ...HOME }, lookT = { ...HOME }, LOOK = Object.keys(HOME);
   let area = null;                             // how far the view may move: the screen plus the parts of the board outside it
   function computeArea() {
     const xs = [0, W], ys = [0, H], w = boardW / 2 + 0.6, d = boardD / 2 + 0.6;
@@ -263,24 +265,39 @@ function start() {
     for (const [x, z] of [[-w, -d], [w, -d], [-w, d], [w, d]]) { v3.set(x, 0, z).project(camera); xs.push((v3.x * 0.5 + 0.5) * W); ys.push((-v3.y * 0.5 + 0.5) * H); }
     area = { x0: Math.min(...xs), x1: Math.max(...xs), y0: 0, y1: Math.max(...ys) };
   }
-  function lookAt(x, y, z) {
+  function lookAt(x, y, z, yaw = lookT.yaw, tilt = lookT.tilt) {
     lookT.z = THREE.MathUtils.clamp(z, MIN_ZOOM, MAX_ZOOM);
     const keep = (v, from, to, size) => size > to - from ? (from + to - size) / 2 : THREE.MathUtils.clamp(v, from, to - size);
     lookT.x = keep(x, area.x0, area.x1, W / lookT.z); lookT.y = keep(y, area.y0, area.y1, H / lookT.z);
-    root.classList.toggle('kb-out', lookT.z < 0.98);
-    root.classList.toggle('kb-zoomed', Math.abs(lookT.z - 1) > 0.02 || Math.abs(lookT.x) > 8 || Math.abs(lookT.y) > 8);
-    dirty = 3;
+    lookT.yaw = reduced.matches ? 0 : THREE.MathUtils.clamp(yaw, -MAX_YAW, MAX_YAW); lookT.tilt = reduced.matches ? 0 : THREE.MathUtils.clamp(tilt, -MAX_TILT, MAX_TILT);
+    root.classList.toggle('kb-out', lookT.z < 1.02);
+    root.classList.toggle('kb-zoomed', Math.abs(lookT.z - 1) > 0.02 || Math.abs(lookT.x) > 8 || Math.abs(lookT.y) > 8 || Math.abs(lookT.yaw) + Math.abs(lookT.tilt) > 0.03);
+    redraw();
   }
   const zoomAt = (sx, sy, z) => { const nz = THREE.MathUtils.clamp(z, MIN_ZOOM, MAX_ZOOM); lookAt(lookT.x + sx / lookT.z - sx / nz, lookT.y + sy / lookT.z - sy / nz, nz); };
-  const panBy = (dx, dy) => lookAt(lookT.x + dx / lookT.z, lookT.y + dy / lookT.z, lookT.z);
-  const fullView = () => lookAt(0, 0, 1);
+  const panBy = (dx, dy) => lookAt(lookT.x + dx / lookT.z, lookT.y + dy / lookT.z, lookT.z, lookT.yaw + dx / W * 0.7, lookT.tilt - dy / H * 0.5);
+  const fullView = () => lookAt(0, 0, 1, 0, 0);
   const zoomed = () => root.classList.contains('kb-zoomed');
+
+  const UP = new THREE.Vector3(0, 1, 0), pivot = new THREE.Vector3(), right = new THREE.Vector3(), turn = new THREE.Quaternion(), lean = new THREE.Quaternion();
+  function swing() {
+    // Zooming in also brings the camera down towards the keys.
+    const tilt = look.tilt - (reduced.matches ? 0 : 0.17 * THREE.MathUtils.clamp(Math.log2(look.z) / 2, 0, 1));
+    if (Math.abs(look.yaw) < 1e-4 && Math.abs(tilt) < 1e-4) return;
+    const t = Math.tan(THREE.MathUtils.degToRad(cur.fov / 2)), px = cur.ox * W + look.x + W / look.z / 2, py = cur.oy * H + look.y + H / look.z / 2;
+    pivot.set((px / W * 2 - 1) * t * W / H, (1 - py / H * 2) * t, -1).applyQuaternion(camera.quaternion);
+    pivot.multiplyScalar((0.4 - camera.position.y) / pivot.y).add(camera.position);
+    right.set(1, 0, 0).applyQuaternion(camera.quaternion);
+    turn.setFromAxisAngle(UP, look.yaw).multiply(lean.setFromAxisAngle(right, -tilt));
+    camera.position.sub(pivot).applyQuaternion(turn).add(pivot); camera.quaternion.premultiply(turn);
+  }
 
   let driftAmt = 1;
   function applyCamera() {
     camera.aspect = W / H; camera.fov = cur.fov;
     camera.position.copy(cur.pos); camera.position.x += drift.x * 0.55 * driftAmt; camera.position.y -= drift.y * 0.22 * driftAmt;
     camera.lookAt(cur.tgt);
+    swing();
     camera.setViewOffset(W, H, cur.ox * W + look.x, cur.oy * H + look.y, W / look.z, H / look.z);
     camera.updateMatrixWorld();
     const dist = camera.position.distanceTo(cur.tgt); scene.fog.near = dist * 0.95; scene.fog.far = dist * 2.6;
@@ -303,10 +320,12 @@ function start() {
   }
 
   /* ---- state ---- */
-  let openCode = null, openToken = 0, dirty = 3, hoverCode = null, demoCleanup = null;
+  // Frames are asked for only while something moves. running starts as true to hold them back until the shaders are ready.
+  let running = true, last = 0, drawn = 0;
+  let openCode = null, openToken = 0, dirty = 3, keysMoved = true, hoverCode = null, demoCleanup = null;
   // Steps of the reveal are timed on the animation clock, so a slow frame rate cannot show the text before the keys have sunk.
   let animTime = 0, tasks = [];
-  const after = (sec, fn) => { if (sec <= 0) fn(); else tasks.push({ at: animTime + sec, fn }); };
+  const after = (sec, fn) => { if (sec <= 0) fn(); else { tasks.push({ at: animTime + sec, fn }); wake(); } };
   const tip = $('#tip');
   function screenOf(code) { const k = keys.get(code); applyCamera(); k.g.updateMatrixWorld(); const p = k.g.localToWorld(new THREE.Vector3(0, k.h, 0)).project(camera); return [(p.x * 0.5 + 0.5) * W, (-p.y * 0.5 + 0.5) * H]; }
   // What a mounted section gets: see "HOW CONTENT IS MOUNTED" above DEMOS.
@@ -332,28 +351,36 @@ function start() {
       kk.sinkT = under ? 1 : 0; kk.sinkAt = rm ? 0 : now + dur * 0.52 + (under ? Math.hypot(kk.x - k.x, kk.z - k.z) * 0.045 : 0);
     }
     sheetT = 0; if (from || rm) { sheetS.x = 0; sheetS.v = 0; }
-    after(dur * 0.5, () => { if (token === openToken) { k.liftT = 1; dirty = 3; thock(0.6); } });
+    after(dur * 0.5, () => { if (token === openToken) { k.liftT = 1; redraw(); thock(0.6); } });
     after(dur * 0.86, () => { if (token !== openToken) return;
       sheetRect = r; const Sw = r.x1 - r.x0, Sd = r.z1 - r.z0;
       sheetPivot.position.set(lay.right ? r.x0 : r.x1, SHEET_Y, (r.z0 + r.z1) / 2); sheetMesh.geometry.dispose(); sheetMesh.geometry = panel(Sw, Sd, SHEET_R); sheetMesh.position.x = lay.right ? Sw / 2 : -Sw / 2;
-      sheetPivot.visible = true; sheetT = 1; if (rm) sheetS.x = 1; dirty = 3;
+      sheetPivot.visible = true; sheetT = 1; if (rm) sheetS.x = 1; redraw();
     });
     after(rm ? 0 : dur + 0.45, () => { if (token === openToken) showSheet(code, lay); });
   }
   // The key lifts, the camera follows it, and the next page picks up from the lifted key.
-  let leaving = false;
+  let leaving = null;                          // the key whose page we are on the way to
+  function closeTo(k) {
+    const tgt = new THREE.Vector3(k.x, 0.6, k.z);
+    return { pos: tgt.clone().add(new THREE.Vector3(0, 7, 6)), tgt, ox: 0, oy: 0, fov: 30 };
+  }
   function leave(k) {
     if (openCode) close();
-    leaving = true; root.classList.add('kb-focus'); hideTip(); fullView();
-    const tgt = new THREE.Vector3(k.x, 0.6, k.z), dur = reduced.matches ? 0 : 0.9;
-    flyTo({ pos: tgt.clone().add(new THREE.Vector3(0, 7, 6)), tgt, ox: 0, oy: 0, fov: 30 }, dur);
-    k.liftT = 1; dirty = 3; thock(0.6);
-    after(dur, () => location.assign(k.item.goto));
+    leaving = k; root.classList.add('kb-focus'); hideTip(); fullView();
+    const dur = reduced.matches ? 0 : 0.9;
+    flyTo(closeTo(k), dur);
+    k.liftT = 1; redraw(); thock(0.6);
+    after(dur, () => { if (leaving === k) location.assign(k.item.goto); });
+  }
+  function stay() {
+    if (!leaving) return;
+    leaving.liftT = 0; leaving = null; root.classList.remove('kb-focus'); flyTo(wide, 0.7); redraw();
   }
   addEventListener('pageshow', (e) => {       // back button: the page returns as it was left
     if (!e.persisted || !leaving) return;
-    leaving = false; for (const k of keys.values()) k.liftT = 0;
-    root.classList.remove('kb-focus'); flyTo(wide, 0); dirty = 3;
+    leaving = null; for (const k of keys.values()) k.liftT = 0;
+    root.classList.remove('kb-focus'); flyTo(wide, 1.1); redraw();
   });
   function showSheet(code, lay) {
     sheetRect = lay.rect; sizeSheet();
@@ -369,7 +396,7 @@ function start() {
     sheetEl.classList.remove('on'); sheetT = 0; if (reduced.matches) sheetS.x = 0;
     for (const kk of keys.values()) { kk.liftT = 0; kk.sinkT = 0; kk.sinkAt = animTime; }
     root.classList.remove('kb-focus');
-    flyTo(wide, 1.1); dirty = 3;
+    flyTo(wide, 1.1); redraw();
     if (sheetEl.contains(document.activeElement)) document.activeElement.blur();
   }
   sheetEl.addEventListener('click', (e) => {
@@ -401,8 +428,18 @@ function start() {
   /* ---- keyboard ---- */
   const isTyping = (el) => el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
   const MODS = new Set(['Meta', 'Control', 'Alt', 'Shift']);
-  function setDown(code, down) { const k = keys.get(code); if (k && k.down !== down) { k.down = down; dirty = 3; } return k; }
-  function releaseAll() { for (const k of keys.values()) k.down = false; dirty = 3; }
+  function setDown(code, down) { const k = keys.get(code); if (k && k.down !== down) { k.down = down; redraw(); } return k; }
+  function releaseAll() { for (const k of keys.values()) k.down = false; redraw(); }
+
+  // A single press acts after a moment. Several keys at once are a hand, a cat or a sleeve: they go down, but open nothing.
+  const ALONE = 70, SETTLE = 250;
+  let lastKey = -1e4, lastSlam = -1e4, soon = 0;
+  function whenAlone(now, fn) {
+    clearTimeout(soon);
+    if (now - lastKey < ALONE || now - lastSlam < SETTLE || [...keys.values()].filter((k) => k.down).length > 2) lastSlam = now;
+    else if (fn) soon = setTimeout(fn, ALONE);
+    lastKey = now;
+  }
 
   addEventListener('keydown', (e) => {
     if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.code === 'KeyK') { e.preventDefault(); togglePalette(); return; }
@@ -410,10 +447,14 @@ function start() {
     if (!MODS.has(e.key) && (e.metaKey || e.ctrlKey || e.altKey)) return;      // browser and system shortcuts stay untouched
     if (setDown(e.code, true) && !e.repeat) thock();                           // Meta moves command, Alt moves option
     if (paletteOpen() || isTyping(e.target) || e.repeat) return;               // inputs and the palette handle their own keys
-    if (e.code === 'Escape') { if (openCode) close(); else fullView(); return; }
-    if (e.code === 'Enter' && openCode && !e.target.closest('a, button')) { const a = sheetEl.querySelector('.go a'); if (a) a.click(); return; }
-    if (e.code === 'Slash' && !e.shiftKey) { e.preventDefault(); openPalette(); return; }
-    if (ITEMS[e.code] && !MODS.has(e.key) && !e.shiftKey) open(e.code);
+    stay();
+    if (e.code === 'Escape') { clearTimeout(soon); if (openCode) close(); else fullView(); return; }
+    if (MODS.has(e.key)) return;
+    if (e.code === 'Quote' || (e.code === 'Slash' && !e.shiftKey)) e.preventDefault();   // both open a search bar in Firefox
+    const go = e.code === 'Enter' && openCode && !e.target.closest('a, button') ? () => sheetEl.querySelector('.go a')?.click()
+      : e.code === 'Slash' && !e.shiftKey ? openPalette
+        : ITEMS[e.code] && !e.shiftKey ? () => open(e.code) : null;
+    whenAlone(e.timeStamp, go);
   });
   addEventListener('keyup', (e) => { if (e.key === 'Meta') releaseAll(); else setDown(e.code, false); });
   addEventListener('blur', releaseAll);
@@ -429,30 +470,30 @@ function start() {
     return hit ? keys.get(hit.object.userData.code) : null;
   }
   function hideTip() { tip.classList.remove('on'); }
-  addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { drift.tx = (e.clientX / W) * 2 - 1; drift.ty = (e.clientY / H) * 2 - 1; } });
+  addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { drift.tx = (e.clientX / W) * 2 - 1; drift.ty = (e.clientY / H) * 2 - 1; wake(); } });
   renderer.domElement.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse' || fingers.size) return;
     const k = pick(e), code = k && (k.lit || (k.code === 'Escape' && openCode)) ? k.code : null;
     renderer.domElement.style.cursor = code ? 'pointer' : '';
-    if (code !== hoverCode) { hoverCode = code; dirty = 3; }
+    if (code !== hoverCode) { hoverCode = code; redraw(); }
     if (k && k.lit && k.code !== openCode) {
       const p = v3.set(k.x, k.base + k.h + 0.35, k.z - 0.45).project(camera);
       tip.innerHTML = `<b>${k.item ? nameOf(k.item) : LIST_KEY.title}</b>${k.item?.note ? `<span>${k.item.note}</span>` : ''}`;
       tip.style.left = (p.x * 0.5 + 0.5) * W + 'px'; tip.style.top = (-p.y * 0.5 + 0.5) * H - 6 + 'px'; tip.classList.add('on');
     } else hideTip();
   });
-  renderer.domElement.addEventListener('pointerleave', () => { hoverCode = null; hideTip(); dirty = 3; });
+  renderer.domElement.addEventListener('pointerleave', () => { hoverCode = null; hideTip(); redraw(); });
   let pressed = null, moved = false, grab = null;
   const fingers = new Map();
   const canLook = () => !openCode && !leaving && !paletteOpen();
-  const drop = () => { if (pressed) { const k = pressed; pressed = null; k.down = false; dirty = 3; } };
+  const drop = () => { if (pressed) { const k = pressed; pressed = null; k.down = false; redraw(); } };
   // Where the hand is: the middle of the fingers, and how far apart they are.
   function hand() { const [a, b] = [...fingers.values()]; return b ? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) } : { ...a, d: 0 }; }
   renderer.domElement.addEventListener('pointerdown', (e) => {
     if (e.button) return;
     fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); grab = hand();
     if (fingers.size > 1) { moved = true; drop(); return; }
-    moved = false; pressed = pick(e); if (pressed) { pressed.down = true; dirty = 3; thock(); }
+    moved = false; pressed = pick(e); if (pressed) { pressed.down = true; redraw(); thock(); }
   });
   addEventListener('pointermove', (e) => {
     if (!fingers.has(e.pointerId)) return;
@@ -468,7 +509,7 @@ function start() {
   const release = (e) => {
     if (!fingers.delete(e.pointerId)) return;
     if (fingers.size) grab = hand(); else renderer.domElement.style.cursor = '';
-    if (pressed) { const k = pressed; pressed = null; setTimeout(() => { k.down = false; dirty = 3; }, 90); }
+    if (pressed) { const k = pressed; pressed = null; setTimeout(() => { k.down = false; redraw(); }, 90); }
   };
   addEventListener('pointerup', release);
   addEventListener('pointercancel', release);
@@ -512,11 +553,11 @@ function start() {
     const now = results.querySelector('[aria-selected="true"]'); if (now) now.scrollIntoView({ block: 'nearest' });
   }
   function choose(it) { if (it.code) open(it.code); else location.assign(it.href); }
-  function openPalette() { if (paletteOpen()) return; pal.classList.add('on'); q.value = ''; sel = 0; renderPalette(); hideTip(); q.focus(); }
+  function openPalette() { if (paletteOpen()) return; pal.classList.add('on'); q.value = ''; sel = 0; renderPalette(); hideTip(); (isTouch ? pal : q).focus(); }
   function closePalette(refocus = true) { if (!paletteOpen()) return; pal.classList.remove('on'); q.blur(); if (refocus && openCode) sheetEl.focus({ preventScroll: true }); }
   function togglePalette() { paletteOpen() ? closePalette() : openPalette(); }
   q.addEventListener('input', () => { sel = 0; renderPalette(); });
-  q.addEventListener('keydown', (e) => {
+  pal.addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === 'Escape') { e.preventDefault(); closePalette(); }
     else if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(sel + 1, shown.length - 1); renderPalette(); }
@@ -526,6 +567,20 @@ function start() {
   results.addEventListener('click', (e) => { const li = e.target.closest('li[data-i]'); if (li) choose(shown[li.dataset.i]); });
   pal.addEventListener('pointerdown', (e) => { if (e.target === pal) closePalette(); });
   $('#openPalette').addEventListener('click', openPalette);
+
+  /* ---- nobody around: the keyboard says hello ---- */
+  let idle = 0, typing = [];
+  function hello() {
+    idle = setTimeout(hello, 60000);
+    if (reduced.matches || document.hidden || !canLook() || zoomed()) return;
+    typing = ['KeyH', 'KeyE', 'KeyL', 'KeyL', 'KeyO'].map((code, i) => setTimeout(() => {
+      const k = keys.get(code); k.down = true; redraw();
+      setTimeout(() => { k.down = false; redraw(); }, 150);
+    }, i * 320));
+  }
+  function someone() { clearTimeout(idle); typing.forEach(clearTimeout); typing = []; idle = setTimeout(hello, 25000); }
+  for (const type of ['pointermove', 'pointerdown', 'keydown', 'wheel']) addEventListener(type, someone, { capture: true, passive: true });
+  someone();
 
   /* ---- layout + loop ---- */
   let resizes = 0;
@@ -538,35 +593,34 @@ function start() {
     wide = computeWide(); computeArea(); fullView(); Object.assign(look, lookT);
     if (openCode && keys.get(openCode)) { const c = openCode; openCode = null; const rm = reduced.matches; flyTo(wide, 0); open(c); visits.pop(); if (!rm) { /* re-run the reveal for the new size */ } }
     else flyTo(wide, 0);
-    dirty = 3;
+    redraw();
   }
   addEventListener('resize', resize);
   resize();
-  if (!reduced.matches) [...keys.values()].filter((k) => k.lit).forEach((k, i) => setTimeout(() => { if (!openCode) k.press.v = 7; }, 700 + i * 70));   // a small roll call of the lit keys
 
   function spring(s, target, k, c, dt) { s.v += (k * (target - s.x) - c * s.v) * dt; s.x += s.v * dt; return Math.abs(target - s.x) > 0.0008 || Math.abs(s.v) > 0.004; }
-  let last = performance.now();
+  function wake() { if (running) return; running = true; last = performance.now() - 16; requestAnimationFrame(frame); }
+  function redraw() { dirty = 3; wake(); }
   function frame(now) {
-    requestAnimationFrame(frame);
-    const dt = Math.min(0.25, (now - last) / 1000), sub = Math.max(2, Math.ceil(dt / 0.008)); last = now;   // springs are sub-stepped, so slow frames still run in real time
-    let active = dirty > 0; if (dirty > 0) dirty--;
+    const dt = Math.min(0.25, Math.max(0, now - last) / 1000), sub = Math.max(2, Math.ceil(dt / 0.008)); last = now;   // springs are sub-stepped, so slow frames still run in real time
+    let active = dirty > 0, bobbing = false; if (dirty > 0) dirty--;
     const rm = reduced.matches, time = now / 1000;
     animTime += dt; if (tasks.length) { const due = tasks.filter((t) => t.at <= animTime); tasks = tasks.filter((t) => t.at > animTime); due.forEach((t) => t.fn()); active = true; }
     if (tween) {
-      tween.t = Math.min(1, tween.t + dt / tween.dur); const e = ease(tween.t), f = tween.from, t = tween.to;
+      tween.t = Math.min(1, tween.t + dt / tween.dur); const e = tween.curve(tween.t), f = tween.from, t = tween.to;
       cur.pos.lerpVectors(f.pos, t.pos, e); cur.pos.y += Math.sin(Math.PI * e) * tween.arc;
       cur.tgt.lerpVectors(f.tgt, t.tgt, e); cur.ox = f.ox + (t.ox - f.ox) * e; cur.oy = f.oy + (t.oy - f.oy) * e; cur.fov = f.fov + (t.fov - f.fov) * e;
       if (tween.t >= 1) tween = null; active = true;
     }
-    if (look.x !== lookT.x || look.y !== lookT.y || look.z !== lookT.z) {
-      const near = Math.abs(look.x - lookT.x) + Math.abs(look.y - lookT.y) < 0.2 && Math.abs(look.z - lookT.z) < 0.001;
+    if (LOOK.some((a) => look[a] !== lookT[a])) {
+      const near = Math.abs(look.x - lookT.x) + Math.abs(look.y - lookT.y) < 0.2 && Math.abs(look.z - lookT.z) + Math.abs(look.yaw - lookT.yaw) + Math.abs(look.tilt - lookT.tilt) < 0.001;
       const f = rm || near ? 1 : 1 - Math.exp(-dt * (fingers.size ? 40 : 14));
-      for (const a of ['x', 'y', 'z']) look[a] = f === 1 ? lookT[a] : look[a] + (lookT[a] - look[a]) * f;
+      for (const a of LOOK) look[a] = f === 1 ? lookT[a] : look[a] + (lookT[a] - look[a]) * f;
       active = true;
     }
     // slight camera drift with the pointer, wide view only
     const dGoal = openCode || rm || isTouch || zoomed() ? 0 : 1; if (Math.abs(dGoal - driftAmt) > 0.002) { driftAmt += (dGoal - driftAmt) * Math.min(1, dt * 5); active = true; }
-    if (!rm && (Math.abs(drift.tx - drift.x) > 0.002 || Math.abs(drift.ty - drift.y) > 0.002)) { drift.x += (drift.tx - drift.x) * Math.min(1, dt * 3); drift.y += (drift.ty - drift.y) * Math.min(1, dt * 3); if (driftAmt > 0.01) active = true; }
+    if (!rm && (Math.abs(drift.tx - drift.x) > 0.002 || Math.abs(drift.ty - drift.y) > 0.002)) { drift.x += (drift.tx - drift.x) * Math.min(1, dt * 3); drift.y += (drift.ty - drift.y) * Math.min(1, dt * 3); if (driftAmt > 0.01) active = true; else { drift.x = drift.tx; drift.y = drift.ty; } }
     if (rm) { if (sheetS.x !== sheetT) { sheetS.x = sheetT; active = true; } } else for (let i = 0; i < sub; i++) if (spring(sheetS, sheetT, 90, 19, dt / sub)) active = true;
     const s = Math.max(0, Math.min(1, sheetS.x)); sheetPivot.scale.x = Math.max(0.0001, s); sheetMat.opacity = 0.93 * Math.min(1, s * 1.6); if (s < 0.004 && !sheetT) sheetPivot.visible = false;
     for (const k of keys.values()) {
@@ -577,20 +631,34 @@ function start() {
       if (animTime < k.sinkAt && k.sinkT !== sT) a = true;
       const hT = hoverCode === k.code && !openCode ? 1 : 0; if (Math.abs(hT - k.hover) > 0.01) { k.hover += (hT - k.hover) * Math.min(1, dt * 18); a = true; }
       const lf = k.lift.x, sk = Math.max(0, Math.min(1.05, k.sink.x)), bob = lf > 0.5 && !rm ? Math.sin(time * 1.5) * 0.035 * lf : 0;
-      if (lf > 0.5 && !rm) a = true;
+      if (lf > 0.5 && !rm) bobbing = true;
       const up = (k.base + (k.lit ? LIT_RAISE : 0)) * (1 - sk) + (SINK_TOP - k.h) * sk;
       k.g.position.set(k.x, up - k.press.x * 0.19 + k.hover * 0.07 + lf * 1.25 + bob, k.z - lf * 0.45);
       k.g.rotation.x = (k.lit ? LIT_TILT * (1 - sk) * (1 - Math.min(1, lf)) : 0) + lf * 0.6; k.g.rotation.z = lf * -0.08;
       if (k.legMat) k.legMat.opacity = 1 - Math.min(1, sk);
-      active = active || !!a;
+      if (a) active = keysMoved = true;
     }
-    if (!active) return;
+    if (!active && !bobbing) { running = false; return; }
+    requestAnimationFrame(frame);
+    if (!active && now - drawn < 30) return;    // the bob of an open key is slow: 30 frames a second are enough
+    drawn = now; if (keysMoved || bobbing) renderer.shadowMap.needsUpdate = true; keysMoved = false;
     applyCamera(); renderer.render(scene, camera);
     if (openCode && sheetRect && sheetEl.classList.contains('on')) placeSheet();
   }
-  requestAnimationFrame(frame);
+  renderer.domElement.addEventListener('webglcontextrestored', () => { keysMoved = true; redraw(); });
 
   const listFromHash = () => { if (location.hash === '#pages') openPalette(); };
   addEventListener('hashchange', listFromHash); listFromHash();
   if (import.meta.env.DEV) window.__kb = { open, close, keys, look, area: () => area, cam: cur, get openCode() { return openCode; }, get busy() { return !!tween; }, screenOf };
+
+  await renderer.compileAsync(scene, camera);
+  running = false;
+  // The board arrives after the text, so it glides in: from the key of the page we come back from, or from a little further away.
+  const from = root.classList.contains('kb-return') && [...keys.values()].find((k) => k.item?.goto && k.item.goto === new URL(document.referrer).pathname.replace(/\/$/, ''));
+  if (!openCode && !leaving && !reduced.matches) {
+    if (from) { flyTo(closeTo(from), 0); from.lift.x = 1; flyTo(wide, 1.1); }
+    else { cur.pos.lerpVectors(wide.tgt, wide.pos, 1.3); flyTo(wide, 1.2, 0, (t) => 1 - (1 - t) ** 3); }
+  }
+  root.classList.remove('kb-return'); root.classList.add('kb-ready'); redraw();
+  if (!reduced.matches) [...keys.values()].filter((k) => k.lit).forEach((k, i) => setTimeout(() => { if (!openCode) { k.press.v = 7; wake(); } }, 1100 + i * 70));   // a small roll call of the lit keys
 }

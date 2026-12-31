@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css'
+import '../styles/simple.css'
 import { previewFor } from '../data/previews'
 import { site } from '../data/site'
 
@@ -22,6 +23,31 @@ const preview = previewFor(Astro.url.pathname)
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      // Simple view: /?plain turns it on, /?keyboard turns it off, and the choice is remembered.
+      {
+        const url = new URL(location.href)
+        const plain = url.searchParams.has('plain')
+        let simple = plain
+        try {
+          if (plain) localStorage.setItem('view', 'simple')
+          else if (url.searchParams.has('keyboard')) localStorage.removeItem('view')
+          const saved = () => localStorage.getItem('view') === 'simple'
+          simple = saved()
+          url.searchParams.delete('plain')
+          url.searchParams.delete('keyboard')
+          if (url.href !== location.href) history.replaceState(null, '', url)
+          addEventListener('pageshow', (e) => { if (e.persisted && saved() !== simple) location.reload() })
+        } catch {
+          // Storage is blocked, so the links carry the choice.
+          if (plain) addEventListener('click', (e) => {
+            const link = e.target.closest('a[href^="/"]')
+            if (link && !link.search) link.search = 'plain'
+          }, true)
+        }
+        document.documentElement.classList.toggle('simple', simple)
+      }
+    </script>
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={url} />
@@ -42,6 +68,8 @@ const preview = previewFor(Astro.url.pathname)
     <a class="skip" href="#content" lang="en">Skip to content</a>
     <header class="site-header" lang="en">
       <a class="site-name" href="/">Wayne</a>
+      <a class="view-switch to-simple" href="?plain" data-switch>Simple view</a>
+      <a class="view-switch to-keyboard" href="?keyboard" data-switch>Keyboard view</a>
       <nav aria-label="Site">
         <a href="/#pages">All pages</a>
         <a href="/resume">Resume</a>
@@ -53,6 +81,17 @@ const preview = previewFor(Astro.url.pathname)
     <slot name="after" />
   </body>
 </html>
+
+<script>
+  // Switching replaces the page, so Back does not lead to the same page again.
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-switch]')) {
+    link.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+      e.preventDefault()
+      location.replace(link.href)
+    })
+  }
+</script>
 
 <style is:global>
   @media (prefers-reduced-motion: no-preference) {

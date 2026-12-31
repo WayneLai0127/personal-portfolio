@@ -10,10 +10,12 @@ interface Props {
   size?: 'full' | 'half'
   /** Lay the picture on a piece of the desk, in a frame that suits it */
   stage?: 'window' | 'night' | 'shadowed' | 'menu' | 'phone' | 'popup'
+  /** Width of a large picture on the page, when it is not the usual one */
+  sizes?: string
   /** The first picture of a page: load it at once */
   lead?: boolean
 }
-const { src, alt, caption, size = 'full', stage, lead = false } = Astro.props
+const { src, alt, caption, size = 'full', stage, sizes = '(max-width: 80rem) 92vw, 70rem', lead = false } = Astro.props
 
 const images = import.meta.glob<{ default: ImageMetadata }>('/src/assets/**/*.{png,jpg}', { eager: true })
 const image = images[`/src/assets/${src}`]?.default
@@ -21,7 +23,7 @@ if (!image) throw new Error(`Figure: no image at src/assets/${src}`)
 const width = Math.min(image.width, size === 'half' ? 900 : 1600)
 const large = (stage === 'window' || stage === 'night' || stage === 'shadowed') && {
   widths: [800, 1200, 1600, 2400].filter((w) => w < image.width).concat(Math.min(image.width, 2400)),
-  sizes: '(max-width: 80rem) 92vw, 70rem'
+  sizes
 }
 ---
 
