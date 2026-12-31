@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro'
+import Keycaps from '../components/Keycaps.astro'
 import { pages } from '../data/site'
 
 const jobs = [
@@ -72,6 +73,7 @@ const jobs = [
         pages.slice(1).map((page) => (
           <li>
             <a href={page.href}>{page.title}</a>
+            {page.languages && <Keycaps labels={page.languages} />}
             {page.children && (
               <ul>
                 {page.children.map((child) => (

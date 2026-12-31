@@ -8,6 +8,8 @@ export const site = {
 export interface Page {
   title: string
   href: string
+  /** Main languages of a project, shown as keycaps */
+  languages?: string[]
   children?: Page[]
 }
 
@@ -40,12 +42,12 @@ export const pages: Page[] = [
       }
     ]
   },
-  { title: 'Port Pulse', href: '/projects/port-pulse' },
-  { title: 'Chat+ for Synology', href: '/projects/chat-plus-for-synology' },
-  { title: 'Better Line Notification', href: '/projects/better-line-notification' },
-  { title: 'Quick History Viewer', href: '/projects/quick-history-viewer' },
-  { title: 'zenrc', href: '/projects/zenrc' },
-  { title: 'insta-map', href: '/projects/insta-map' },
+  { title: 'Port Pulse', href: '/projects/port-pulse', languages: ['Swift'] },
+  { title: 'Chat+ for Synology', href: '/projects/chat-plus-for-synology', languages: ['JavaScript'] },
+  { title: 'Better Line Notification', href: '/projects/better-line-notification', languages: ['Kotlin'] },
+  { title: 'Quick History Viewer', href: '/projects/quick-history-viewer', languages: ['JavaScript'] },
+  { title: 'zenrc', href: '/projects/zenrc', languages: ['CSS', 'JavaScript'] },
+  { title: 'insta-map', href: '/projects/insta-map', languages: ['TypeScript'] },
   {
     title: 'Unit Testing Demystified: Best Practices with Mocha, Sinon, and Proxyquire',
     href: '/tech-notes/unit-tests'
