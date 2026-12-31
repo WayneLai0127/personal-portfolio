@@ -65,3 +65,5 @@ th, td { text-align: left; vertical-align: top; padding: .6rem .75rem; border-bo
 .time { color: var(--soft); font-variant-numeric: tabular-nums; }
 .pages li { margin: .4rem 0; }
 .cjk { list-style: cjk-ideographic; padding-left: 2.5em; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.visually-hidden + section > h2 { margin-top: 0; }
