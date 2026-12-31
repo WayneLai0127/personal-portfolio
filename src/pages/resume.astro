@@ -1,10 +1,222 @@
 ---
 import Cap from '../components/Cap.astro'
 import InnerPage from '../components/InnerPage.astro'
+import { degree, jobs } from '../data/jobs'
+import { pages, site } from '../data/site'
+
+const about: Record<string, string> = {
+  '/projects/port-pulse': 'Mac menu bar app. Shows what is listening on a port, its process and how long it has been up, and stops it.',
+  '/projects/chat-plus-for-synology': 'Keyboard-first Mac app for Synology Chat.',
+  '/projects/better-line-notification': 'Android app. Stacks a LINE chat’s recent messages into one notification, without sending a read receipt.',
+  '/projects/quick-history-viewer': 'Chrome extension. Lists the pages you visited on the site you are on.',
+  '/projects/zenrc': 'Styles and settings for Zen Browser.',
+  '/projects/insta-map': 'Web app. Shows Instagrammers’ posts about places on a map.'
+}
+const projects = pages.filter((page) => about[page.href])
+const home = Astro.site!
 ---
 
 <InnerPage title="Resume">
   <Cap />
-  <h1>Resume</h1>
-  <p><a href="https://zip-url.vercel.app/my-resume">Download my resume (Google Drive)</a></p>
+  <div class="resume">
+    <header>
+      <h1>Wayne Lai</h1>
+      <p>Backend developer in Taichung, Taiwan</p>
+      <p class="contact">
+        <a href={`mailto:${site.email}`}>{site.email}</a>
+        <a href={home}>{home.host}</a>
+        <a href="https://github.com/WayneLai0127">github.com/WayneLai0127</a>
+      </p>
+      <p class="actions">
+        <button type="button" id="print">Print or save as PDF</button>
+        <a href="https://zip-url.vercel.app/my-resume">Resume on Google Drive</a>
+      </p>
+    </header>
+
+    <section>
+      <h2>Experience</h2>
+      {
+        jobs.map((job) => (
+          <div class="row">
+            <p class="time">{job.time}</p>
+            <div>
+              <h3>{job.title.split(',')[0]}</h3>
+              <p>{job.place}, Taichung</p>
+              {job.text && <p class="sub">{job.text}</p>}
+            </div>
+          </div>
+        ))
+      }
+    </section>
+
+    <section>
+      <h2>Projects</h2>
+      {
+        projects.map(({ title, href, languages = [] }) => (
+          <div class="row">
+            <p class="time">{languages.join(', ')}</p>
+            <div>
+              <h3><a href={href}>{title}</a></h3>
+              <p class="sub">{about[href]}</p>
+            </div>
+          </div>
+        ))
+      }
+    </section>
+
+    <section>
+      <h2>Education</h2>
+      <div class="row">
+        <p class="time">{degree.time}</p>
+        <div>
+          <h3>{degree.place}</h3>
+          <p>{degree.title}</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Languages</h2>
+      <div class="row">
+        <p class="time">English</p>
+        <p>TOEIC 930 (listening 495, reading 435)</p>
+      </div>
+    </section>
+  </div>
 </InnerPage>
+
+<script>
+  document.getElementById('print')!.addEventListener('click', () => print())
+</script>
+
+<style>
+  .resume {
+    max-width: 52rem;
+    margin-top: 2.5rem;
+  }
+  h1 {
+    margin: 0;
+  }
+  p {
+    margin: 0;
+  }
+  .contact,
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1.5rem;
+    margin-top: 0.75rem;
+  }
+  .actions {
+    margin-top: 1.5rem;
+  }
+  button {
+    padding: 0.6rem 1rem;
+    border: 0;
+    border-radius: var(--round-cap);
+    corner-shape: squircle;
+    background: linear-gradient(160deg, #fff, #f7f5ef);
+    box-shadow: 0 0 0 1px #c9c5ba, 0 3px 0 #c4c0b4;
+    color: #141414;
+    font: 700 1rem/1.2 var(--sans);
+    cursor: pointer;
+  }
+  button:hover {
+    background: #fff;
+  }
+  section {
+    margin-top: 3rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+  h2 {
+    margin: 0 0 1.25rem;
+    font-size: 1.5rem;
+  }
+  h3 {
+    margin: 0;
+    font-size: 1.1875rem;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 12rem minmax(0, 1fr);
+    column-gap: 1.5rem;
+  }
+  .row + .row {
+    margin-top: 1.5rem;
+  }
+  .time,
+  .sub {
+    color: var(--soft);
+  }
+  @media (max-width: 44rem) {
+    .row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (scripting: none) {
+    button {
+      display: none;
+    }
+  }
+
+  /* One A4 or Letter page, black on white */
+  @media print {
+    @page {
+      margin: 14mm 16mm;
+    }
+    :global(html) {
+      font-size: 11pt;
+    }
+    :global(body.inner) {
+      display: block;
+      min-height: 0;
+      background: none;
+      font-size: 10pt;
+      line-height: 1.4;
+    }
+    :global(.site-header),
+    :global(.desk),
+    :global(.cap),
+    .actions {
+      display: none !important;
+    }
+    :global(.inner main) {
+      padding: 0;
+    }
+    .resume {
+      --soft: #333;
+      --line: #999;
+      max-width: none;
+      margin: 0;
+    }
+    p {
+      line-height: 1.4;
+    }
+    h1 {
+      font-size: 22pt;
+    }
+    h2 {
+      margin-bottom: 6pt;
+      font-size: 12pt;
+    }
+    h3 {
+      font-size: 10.5pt;
+    }
+    section {
+      margin-top: 12pt;
+      padding-top: 8pt;
+    }
+    .row {
+      grid-template-columns: 34mm minmax(0, 1fr);
+      break-inside: avoid;
+    }
+    .row + .row {
+      margin-top: 6pt;
+    }
+    a {
+      text-decoration: none;
+    }
+  }
+</style>
