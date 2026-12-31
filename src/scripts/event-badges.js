@@ -1,6 +1,8 @@
 /* EventBadges: the lanyard bunch that hangs under the lifted E cap.
    Self-contained: init(container, data) -> instance, destroy(container).
    It injects its own styles, listens on the container (plus one document keydown for E / Esc) and removes all of it on destroy. */
+import keyE from '../assets/events-keys/key-e.webp?url';
+import keyRow from '../assets/events-keys/key-row.webp?url';
 
   const CSS = `
 .eb-root { --ink:#171614; --ink-soft:#55524c; --paper:#fbfaf6; --line:#dedbd2;
@@ -16,13 +18,9 @@
 .eb-root button { font:inherit; color:inherit; }
 .eb-straps { position:absolute; inset:0; width:100%; height:100%; z-index:1; pointer-events:none; }
 
-/* the row the E cap was lifted from, out of focus at the bottom */
-.eb-board { position:absolute; left:0; right:0; bottom:0; z-index:0; overflow:hidden; pointer-events:none;
-  background:linear-gradient(180deg,#a09c93,#8f8c84); box-shadow:0 -1px 0 #77746c, 0 -18px 30px -14px rgba(60,45,20,.35); }
-.eb-board i { position:absolute; top:12%; height:160%; border-radius:13%/11%; filter:blur(.7px);
-  background:linear-gradient(180deg,#fbfaf5,#eceae2 60%); box-shadow:0 0 0 1px #c9c5ba, inset 0 -8px 0 0 #dcd9cf, 6px 8px 10px rgba(50,35,10,.35);
-  font:700 normal 1em/1 var(--head); color:#141414; padding:.34em 0 0 .42em; }
-.eb-board i.eb-hole { background:radial-gradient(60% 55% at 50% 30%, #ffd9a3 0%, #ffad4d 38%, #c96a1a 70%, #6d5a44 100%); box-shadow:inset 0 6px 12px rgba(60,30,0,.5), 0 0 34px 6px rgba(255,160,70,.55); filter:none; }
+/* the row the E cap was lifted from */
+.eb-board { position:absolute; left:0; right:0; bottom:0; z-index:0; overflow:hidden; pointer-events:none; }
+.eb-board img { position:absolute; top:0; max-width:none; }
 
 .eb-head { position:absolute; z-index:3; left:40px; top:30px; max-width:290px; }
 .eb-head h2 { font:700 clamp(40px,5vw,68px)/.95 var(--head); letter-spacing:-.04em; margin:0 0 .22em -.03em; }
@@ -35,7 +33,7 @@
 
 .eb-cap { position:absolute; left:0; top:0; z-index:2; padding:0; border:0; background:none; cursor:grab; touch-action:none; transform-origin:50% 100%; }
 .eb-cap:active { cursor:grabbing; }
-.eb-cap svg { display:block; width:100%; height:100%; overflow:visible; filter:drop-shadow(9px 13px 9px rgba(60,40,10,.28)); }
+.eb-cap img { display:block; width:100%; height:100%; -webkit-user-drag:none; user-select:none; filter:drop-shadow(9px 13px 9px rgba(60,40,10,.28)); }
 .eb-cap:focus-visible { outline:3px solid var(--ink); outline-offset:5px; border-radius:14px; }
 
 .eb-list { position:absolute; inset:0; pointer-events:none; } /* no z-index: badges stack against the veil directly */
@@ -124,6 +122,7 @@
   const FALLBACK_STRAPS = ['#d6cfbe', '#6d8f82', '#d98a2b', '#3a3936', '#5b7089', '#a5533a'];
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const markZh = html => html.replace(/[\u4e00-\u9fff]+/g, '<span lang="zh-Hant">$&</span>');
   const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16); const f = c => Math.round(clamp(k < 0 ? c * (1 + k) : c + (255 - c) * k, 0, 255));
     return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; };
   const fmtDate = (iso, long) => { if (!iso) return ''; const d = new Date(iso + 'T00:00:00'); return isNaN(d) ? iso : d.toLocaleDateString('en-GB', { day: 'numeric', month: long ? 'long' : 'short', year: 'numeric' }); };
@@ -142,7 +141,7 @@
     root.className = 'eb-root'; root.setAttribute('aria-label', 'Events: conference badges');
     const real = data.filter(d => !d.empty), emptyN = data.length - real.length;
     root.innerHTML = `
-      <div class="eb-board" aria-hidden="true"></div>
+      <div class="eb-board" aria-hidden="true"><img src="${keyRow}" alt=""></div>
       <canvas class="eb-straps" aria-hidden="true"></canvas>
       <div class="eb-head">
         <h2>Events</h2>
@@ -151,19 +150,7 @@
         <p class="eb-hint"></p>
       </div>
       <button class="eb-cap" type="button" aria-label="Shake the E key to shuffle the badges">
-        <svg viewBox="0 0 200 150" aria-hidden="true" focusable="false">
-          <defs>
-            <linearGradient id="eb-top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffdf6"/><stop offset=".55" stop-color="#f3f1ea"/><stop offset="1" stop-color="#e6e3da"/></linearGradient>
-            <linearGradient id="eb-skirt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ebe7dc"/><stop offset="1" stop-color="#c2beb2"/></linearGradient>
-            <radialGradient id="eb-dish" cx=".42" cy=".4" r=".7"><stop offset="0" stop-color="#fffefa" stop-opacity=".9"/><stop offset="1" stop-color="#e9e6dd" stop-opacity="0"/></radialGradient>
-          </defs>
-          <path d="M26 132 H174 L170 146 Q100 151 30 146 Z" fill="#4b463d"/>
-          <path d="M22 60 H178 L197 128 Q198 138 187 138 H13 Q2 138 3 128 Z" fill="url(#eb-skirt)" stroke="#b9b5a9" stroke-width="1"/>
-          <rect x="21" y="6" width="158" height="98" rx="15" fill="url(#eb-top)" stroke="#cfcbc0" stroke-width="1"/>
-          <rect x="29" y="12" width="142" height="84" rx="12" fill="url(#eb-dish)"/>
-          <text x="38" y="62" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="700" font-size="52" fill="#141414">E</text>
-          <text x="39" y="88" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="700" font-size="18" fill="#2b2a28">Events</text>
-        </svg>
+        <img src="${keyE}" alt="" draggable="false">
       </button>
       <div class="eb-list" role="list"></div>
       <div class="eb-veil"></div>
@@ -177,7 +164,7 @@
     const say = t => { live.textContent = ''; setTimeout(() => { live.textContent = t; }, 30); };
 
     // ---- badges -------------------------------------------------------------------------------
-    let fb = 0;
+    let fb = 0, empties = 0;
     const badges = data.map((d, i) => {
       const strap = d.strap || FALLBACK_STRAPS[fb++ % FALLBACK_STRAPS.length];
       const el = document.createElement('div'); el.className = 'eb-badge'; el.setAttribute('role', 'listitem'); el.style.setProperty('--strap', strap);
@@ -187,14 +174,14 @@
         : d.photo ? `<img src="${esc((opts.assetBase || '') + d.photo)}" alt="" draggable="false">`
         : `<span class="eb-print"><b>${esc(d.name)}</b><span>${esc(fmtDate(d.date))}${d.city ? '<br>' + esc(d.city) : ''}</span></span>`;
       const back = d.empty ? '<h3>Next badge</h3><p>This slot is empty.</p><p>Wayne has been to more events since 2023. Their badges will hang here once the photos are in.</p>'
-        : `<h3>${esc(d.name)}</h3><dl>${d.date ? `<div><dt>When</dt><dd><time datetime="${esc(d.date)}">${esc(fmtDate(d.date, true))}</time></dd></div>` : ''}${where ? `<div><dt>Where</dt><dd>${esc(where)}</dd></div>` : ''}</dl>`
+        : `<h3>${esc(d.name)}</h3><dl>${d.date ? `<div><dt>When</dt><dd><time datetime="${esc(d.date)}">${esc(fmtDate(d.date, true))}</time></dd></div>` : ''}${where ? `<div><dt>Where</dt><dd>${markZh(esc(where))}</dd></div>` : ''}</dl>`
           + (d.notes && d.notes.length ? `<p class="eb-nh">Notes</p><ul>${d.notes.map(n => `<li><a href="${esc(n.href)}">${esc(n.label)}</a></li>`).join('')}</ul>` : '');
       el.innerHTML = `<div class="eb-flip"><button type="button" class="eb-front">${front}</button>
         <div class="eb-back" tabindex="-1" role="group" aria-label="Back of badge: ${esc(name)}" inert>${back}</div></div><span class="eb-clip"></span>`;
       list.append(el);
       const b = { d, i, el, btn: el.querySelector('.eb-front'), back: el.querySelector('.eb-back'), strap, strapEdge: shade(strap, -0.3), stripe: d.stripe || null,
         name, cap: d.empty ? 'Empty slot · next badge' : [d.name, fmtDate(d.date), d.city].filter(Boolean).join(' · '),
-        label: d.empty ? 'Empty slot, next badge' : [d.name, fmtDate(d.date, true), d.city].filter(Boolean).join(', '),
+        label: d.empty ? `Next badge, empty slot ${++empties} of ${emptyN}` : [d.name, fmtDate(d.date, true), d.city].filter(Boolean).join(', '),
         x: 0, y: 0, vx: 0, vy: 0, phi: 0, vphi: 0, s: 0.4, mx: 0, my: 0, mvx: 0, mvy: 0, slot: i, anc: i, tier: 0, hx: 0, hy: 0, tx: 0, L: 30, Lt: 30,
         picked: false, flipped: false, returning: false, hover: false };
       b.btn.setAttribute('aria-label', b.label + '. Open badge');
@@ -215,13 +202,11 @@
       root.classList.toggle('eb-narrow', narrow); root.classList.toggle('eb-still', still);
       hint.innerHTML = still ? 'Pick a badge to look closer.' : 'Pull one, pick it to look closer, or shake the <kbd>E</kbd>.';
       const dpr = Math.min(2, devicePixelRatio || 1); canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      capW = clamp(W * 0.125, 108, 176); capH = capW * 0.75; capY = narrow ? 56 : 22; ancY = capY + capH * 0.9;
+      capW = clamp(W * 0.1, 96, 144); capH = capW * 518 / 496; capY = narrow ? 56 : 22; ancY = capY + capH * 0.93;
       capEl.style.width = capW + 'px'; capEl.style.height = capH + 'px';
-      const boardH = Math.round(capW * 0.4);
-      board.style.height = boardH + 'px'; board.style.fontSize = capW * 0.2 + 'px';
-      const u = capW * 1.06, keys = ['', '⇥', 'Q', 'W', null, 'R', 'T', 'Y', 'U', 'I', 'O', 'P'];
-      board.innerHTML = keys.map((k, i) => { const x = W / 2 + (i - 4) * u - (k === '⇥' ? u * 0.5 : 0), w = (k === '⇥' ? 1.5 : 1) * u - u * 0.1;
-        return `<i ${k === null ? 'class="eb-hole"' : ''} style="left:${(x - (u - u * 0.1) / 2).toFixed(1)}px;width:${w.toFixed(1)}px">${k || ''}</i>`; }).join('');
+      // key-row.webp is 17 keys wide, with the middle of the hole 5 keys from its left edge.
+      const u = capW * 1.1, boardH = Math.round(u * 0.72), row = board.firstElementChild;
+      board.style.height = boardH + 'px'; row.style.width = 17 * u + 'px'; row.style.left = W / 2 - 5 * u + 'px';
       W0 = Math.round(Math.min(340, W - 56, (H - 130) * RATIO)); H0 = Math.round(W0 / RATIO);
       stageY = Math.max(18, (H - H0 - 78) / 2 + 6);
       bar.style.top = Math.min(H - 54, stageY + H0 + 18) + 'px';
@@ -424,17 +409,18 @@
       const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
       if (picked) {
         if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); putBack(); }
-        else if (k === 'f') { e.preventDefault(); flip(); }
+        else if (k === 'f' && root.contains(document.activeElement)) { e.preventDefault(); flip(); }
         return;
       }
       if (k === shakeKey && !e.repeat) { e.preventDefault(); shake(); return; }
       const cur = badges.find(b => b.btn === document.activeElement);
       const dir = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[k];
       if (dir || k === 'Home' || k === 'End') {
-        if (!cur && !root.contains(document.activeElement) && document.activeElement !== document.body) return;
+        const fromBody = document.activeElement === document.body && document.documentElement.scrollHeight <= innerHeight;   // else the arrows scroll the page
+        if (!cur && !root.contains(document.activeElement) && !fromBody) return;
         e.preventDefault();
         const slot = k === 'Home' ? 0 : k === 'End' ? N - 1 : cur ? (cur.slot + dir + N) % N : dir > 0 ? 0 : N - 1;
-        badges.find(b => b.slot === slot).btn.focus({ preventScroll: true });
+        badges.find(b => b.slot === slot).btn.focus();
       }
     };
     document.addEventListener('keydown', onKey, true);
