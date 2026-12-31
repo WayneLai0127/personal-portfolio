@@ -387,6 +387,11 @@ export async function start() {
   const api = { thock: (s) => thock(s), open: (c) => open(c), onOptionOne: null, keyOnScreen: () => openCode && screenOf(openCode) };
 
   function clearDemo() { if (demoCleanup) demoCleanup(); demoCleanup = null; api.onOptionOne = null; }
+  let lay = null;                              // where the open panel is: see layoutFor
+  function layPanel() {
+    const r = sheetRect = lay.rect, Sw = r.x1 - r.x0, Sd = r.z1 - r.z0;
+    sheetPivot.position.set(lay.right ? r.x0 : r.x1, SHEET_Y, (r.z0 + r.z1) / 2); sheetMesh.geometry.dispose(); sheetMesh.geometry = panel(Sw, Sd, SHEET_R); sheetMesh.position.x = lay.right ? Sw / 2 : -Sw / 2;
+  }
   function open(code) {
     const k = keys.get(code); if (!k || !k.item || leaving) return;
     keepOpener(); closePalette(false);
@@ -396,7 +401,8 @@ export async function start() {
     visits.push({ code, t: new Date() });
     root.classList.add('kb-focus'); hideTip(); clearDemo(); fullView();
     sheetEl.classList.remove('on');
-    const rm = reduced.matches, dur = rm ? 0 : from ? 1.0 : 1.35, lay = layoutFor(k), now = animTime;
+    const rm = reduced.matches, dur = rm ? 0 : from ? 1.0 : 1.35, now = animTime;
+    lay = layoutFor(k);
     flyTo(lay.pose, dur, 0);
     // Keys under the sheet sink in a ripple that starts at the lifted key; their legends fade as they go down.
     const r = lay.rect;
@@ -408,11 +414,9 @@ export async function start() {
     sheetT = 0; if (from || rm) { sheetS.x = 0; sheetS.v = 0; }
     after(dur * 0.5, () => { if (token === openToken) { k.liftT = 1; redraw(); thock(0.6); } });
     after(dur * 0.86, () => { if (token !== openToken) return;
-      sheetRect = r; const Sw = r.x1 - r.x0, Sd = r.z1 - r.z0;
-      sheetPivot.position.set(lay.right ? r.x0 : r.x1, SHEET_Y, (r.z0 + r.z1) / 2); sheetMesh.geometry.dispose(); sheetMesh.geometry = panel(Sw, Sd, SHEET_R); sheetMesh.position.x = lay.right ? Sw / 2 : -Sw / 2;
-      sheetPivot.visible = true; sheetT = 1; if (rm) sheetS.x = 1; redraw();
+      layPanel(); sheetPivot.visible = true; sheetT = 1; if (rm) sheetS.x = 1; redraw();
     });
-    after(rm ? 0 : dur + 0.45, () => { if (token === openToken) showSheet(code, lay); });
+    after(rm ? 0 : dur + 0.45, () => { if (token === openToken) showSheet(code); });
   }
   // The key lifts, the camera follows it, and the next page picks up from the lifted key.
   let leaving = null;                          // the key whose page we are on the way to
@@ -437,8 +441,8 @@ export async function start() {
     leaving = null; for (const k of keys.values()) k.liftT = 0;
     root.classList.remove('kb-focus'); flyTo(wide, 1.1); redraw();
   });
-  function showSheet(code, lay) {
-    sheetRect = lay.rect; sizeSheet();
+  function showSheet(code) {
+    sizeSheet();
     sheetEl.classList.toggle('side-r', lay.right && !phone);
     sheetEl.dataset.code = code; sheetEl.setAttribute('aria-label', ITEMS[code].title); sheetBody.innerHTML = sheetHTML(code); sheetBody.scrollTop = 0;
     const d = ITEMS[code].demo; if (d && DEMOS[d].init) demoCleanup = DEMOS[d].init(sheetBody.querySelector('#demo'), api) || null;
@@ -495,12 +499,12 @@ export async function start() {
     if (e.altKey && !e.metaKey && !e.ctrlKey && e.code === 'Digit1' && api.onOptionOne && !paletteOpen()) { e.preventDefault(); if (!e.repeat) api.onOptionOne(); return; }   // only inside the Quick History demo
     if (!MODS.has(e.key) && (e.metaKey || e.ctrlKey || e.altKey)) return;      // browser and system shortcuts stay untouched
     if (setDown(e.code, true) && !e.repeat) thock();                           // Meta moves command, Alt moves option
-    if (paletteOpen() || isTyping(e.target) || e.repeat) return;               // inputs and the palette handle their own keys
+    if (paletteOpen() || isTyping(e.target) || e.repeat || e.defaultPrevented) return;   // inputs and the palette handle their own keys
     stay();
     if (e.code === 'Escape') { clearTimeout(soon); if (openCode) close(); else fullView(); return; }
     if (MODS.has(e.key)) return;
     if (e.code === 'Quote' || (e.code === 'Slash' && !e.shiftKey)) e.preventDefault();   // both open a search bar in Firefox
-    const go = e.code === 'Enter' && openCode && !e.target.closest('a, button') ? () => sheetEl.querySelector('.go a')?.click()
+    const go = e.code === 'Enter' && openCode && sheetEl.dataset.code === openCode && !e.target.closest('a, button') ? () => sheetEl.querySelector('.go a')?.click()
       : e.code === 'Slash' && !e.shiftKey ? openPalette
         : ITEMS[e.code] && !e.shiftKey ? () => open(e.code) : null;
     whenAlone(e.timeStamp, go);
@@ -614,6 +618,7 @@ export async function start() {
     else if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(sel + 1, shown.length - 1); renderPalette(); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(sel - 1, 0); renderPalette(); }
     else if (e.key === 'Enter' && shown[sel]) { e.preventDefault(); choose(shown[sel]); }
+    else if (e.key.length === 1) q.focus();               // on touch screens the list opens without the input focused
   });
   results.addEventListener('click', (e) => { const li = e.target.closest('li[data-i]'); if (li) choose(shown[li.dataset.i]); });
   pal.addEventListener('pointerdown', (e) => { if (e.target === pal) closePalette(); });
@@ -635,16 +640,24 @@ export async function start() {
   someone();
 
   /* ---- layout + loop ---- */
-  let resizes = 0;
   function resize() {
-    if (board && W === innerWidth && H === innerHeight) return;
-    resizes++; W = innerWidth; H = innerHeight;
-    const wantPhone = W < 720 && H > W;
-    if (wantPhone !== phone || !board) { phone = wantPhone; buildBoard(); setPlace(); }
+    const ratio = Math.min(devicePixelRatio || 1, 2);
+    if (board && W === innerWidth && H === innerHeight && ratio === renderer.getPixelRatio()) return;
+    const wantPhone = W === innerWidth ? phone : innerWidth < 900 && innerHeight > innerWidth;   // an on-screen keyboard changes only the height
+    W = innerWidth; H = innerHeight;
+    const rebuilt = wantPhone !== phone || !board;
+    if (rebuilt) { phone = wantPhone; buildBoard(); setPlace(); }
+    renderer.setPixelRatio(ratio);
     renderer.setSize(W, H, false);
     wide = computeWide(); computeArea(); fullView(); Object.assign(look, lookT);
-    if (openCode && keys.get(openCode)) { const c = openCode; openCode = null; const rm = reduced.matches; flyTo(wide, 0); open(c); visits.pop(); if (!rm) { /* re-run the reveal for the new size */ } }
-    else flyTo(wide, 0);
+    const k = openCode && keys.get(openCode);
+    if (!k) flyTo(wide, 0);
+    else if (rebuilt) { openCode = null; flyTo(wide, 0); open(k.code); visits.pop(); }
+    else {
+      lay = layoutFor(k); flyTo(lay.pose, 0);
+      if (sheetT) layPanel();
+      if (sheetEl.classList.contains('on')) { sizeSheet(); applyCamera(); placeSheet(); }
+    }
     redraw();
   }
   addEventListener('resize', resize);
@@ -702,7 +715,7 @@ export async function start() {
 
   const listFromHash = () => { if (location.hash === '#pages') openPalette(); };
   addEventListener('hashchange', listFromHash); listFromHash();
-  if (import.meta.env.DEV) window.__kb = { open, close, keys, look, area: () => area, cam: cur, get openCode() { return openCode; }, get busy() { return !!tween; }, screenOf };
+  if (import.meta.env.DEV) window.__kb = { open, close, get keys() { return keys; }, look, area: () => area, cam: cur, get openCode() { return openCode; }, get busy() { return !!tween; }, screenOf };
 
   await renderer.compileAsync(scene, camera);
   running = false;

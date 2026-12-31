@@ -129,7 +129,7 @@ import order_model_test_ts from '../../snippets/order-model.test.ts.txt?raw'
     <li>Easier to write than unit tests. (No need to mock out dependencies)</li>
     <li>Straightforward to write (at least for backend engineers).</li>
     <li>
-      For small projects, it's easier to write integration tests than unit tests because most logic are
+      For small projects, it's easier to write integration tests than unit tests because most logic is
       dealt with in <code>/routes</code>.
     </li>
   </ul>
@@ -159,7 +159,7 @@ import order_model_test_ts from '../../snippets/order-model.test.ts.txt?raw'
     function (in other words, a <strong>function call</strong>) and checks if the response is correct.
   </p>
   <p>
-    For my case, ideally, I would test at least one success and one failed scenarios for all the functions in
+    For my case, ideally, I would test at least one success and one failed scenario for all the functions in
     <code>/models</code> and <code>/utils</code> in isolation.
   </p>
   <p>
@@ -327,7 +327,7 @@ import order_model_test_ts from '../../snippets/order-model.test.ts.txt?raw'
     differences between <a href="#1-stub">stub</a>, <a href="#2-spy">spy</a>, and <a href="#3-mock">mock</a>.
   </p>
   <p>
-    We also go through some simple usage example and purpose for library
+    We also go through a simple example and the purpose of the library
     <a href="#proxyquire">Proxyquire</a> that allows you to stub out dependencies in your tests.
   </p>
   <p>

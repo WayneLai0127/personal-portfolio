@@ -13,7 +13,7 @@ const knexQuery = createKnexQueryStub(expectedResult);
 const knexStub = sinon.stub().returns(knexQuery);
 const orderModel = proxyquire("../../src/models/order", {
   "../db/mysql": { db: knexStub },
-  // other dependencies that requires stubbing
+  // other dependencies that require stubbing
   "../other/dependency": { dependencyModule: sinonStubObject },
 });
 

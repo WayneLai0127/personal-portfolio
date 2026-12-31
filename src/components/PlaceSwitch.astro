@@ -75,6 +75,11 @@ const { class: className } = Astro.props
       order: -2;
     }
   }
+  @media (scripting: none) {
+    .place {
+      display: none;
+    }
+  }
   @media (forced-colors: active) {
     .place [aria-pressed='true'] {
       outline: 2px solid;

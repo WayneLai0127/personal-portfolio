@@ -15,6 +15,9 @@
   "author": "Wayne",
   "license": "MIT",
   "homepage": "https://wayne-swe.vercel.app",
+  "engines": {
+    "node": "24.x"
+  },
   "packageManager": "pnpm@10.34.6",
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
