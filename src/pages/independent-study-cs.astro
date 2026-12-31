@@ -1,0 +1,89 @@
+---
+import Base from '../layouts/Base.astro'
+import Figure from '../components/Figure.astro'
+---
+
+<Base title="兼具建構性與可預測性之雙影像可逆式藏密演算法" lang="zh-Hant">
+  <h1>兼具建構性與可預測性之雙影像可逆式藏密演算法</h1>
+
+  <h2 lang="en">Keywords</h2>
+  <p>
+    <code>深度學習</code>、<code>影像生成</code>、<code>可逆藏密學</code>、<code>可預測性</code>、<code>雙偽裝影像</code>
+  </p>
+
+  <h2 lang="en">Download</h2>
+  <p><a href="https://zip-url.vercel.app/project-cs" lang="en">Download Full Journal(Google drive)</a></p>
+
+  <h2>專題報告</h2>
+
+  <h3>專題簡介</h3>
+  <p>本專題希望提出一個具備高藏量、高彈性、建構性、與可預測性的雙影像 可逆式藏密演算法</p>
+  <p>使用了以下技術</p>
+  <ul>
+    <li>
+      兩階段藏密、彈性的進制達成高藏密量
+      <ul>
+        <li>嵌入 7 進制秘密訊息時，嵌入率為每像素 3.48 位元 (bpp)</li>
+      </ul>
+    </li>
+    <li>機器學習影像分群提高彈性</li>
+    <li>深度學習影像生成演算法來達到建構性*</li>
+    <li>數學推導出期望變動量公式進而得到預期藏密量</li>
+  </ul>
+
+  <h3>專題貢獻</h3>
+  <p>我們的演算法具備四項優勢</p>
+  <ol class="cjk">
+    <li>首創影像生成與可逆式影像藏密的結合</li>
+    <li>採用建構式影像提升對抗偽裝偵測的能力</li>
+    <li>高度彈性的藏密量，進制為 7 時，可以嵌入 130,400 英文字母</li>
+    <li>可預測的變動量</li>
+  </ol>
+
+  <h3>研究方法 - 系統流程圖</h3>
+  <Figure src="project-cs/system-diagram.png" alt="system diagram" />
+
+  <h3>研究方法 - 第一階段 single-base 藏密法</h3>
+  <Figure src="project-cs/algo-1.png" alt="第一階段 single-base 藏密法" />
+
+  <h3>研究方法 - 第二階段雙影像可逆式藏密演算法</h3>
+  <Figure src="project-cs/algo-2.png" alt="第二階段雙影像可逆式藏密演算法" />
+
+  <h3>實驗結果</h3>
+
+  <h4>藏密量</h4>
+  <ul>
+    <li>我們的演算法相比 4 篇文獻論文: 可提供更高的藏密量</li>
+  </ul>
+  <Figure src="project-cs/result-1.png" alt="與 4 篇文獻論文的藏密量比較" />
+  <ul>
+    <li>我們的演算法在實際藏密前，便可精確預測出藏密量與產出影像之變動量</li>
+  </ul>
+  <Figure src="project-cs/result-2.png" alt="藏密量與影像變動量的預測結果" />
+
+  <h4>RS偽裝偵測</h4>
+  <ul>
+    <li>P value表示RS偽裝偵測判定該影像的預測嵌入量</li>
+    <li>p值範圍介於 -1~1 ，若一偽裝影像之</li>
+    <li>p值趨近或小於0，表RS偵測並未認定為偽裝影像</li>
+    <li>p值趨近於1，則表RS偵測判定此影像經過完整藏密</li>
+    <li>根據下表結果，我們的演算法在各參數組合下皆有能力抵抗RS偽裝偵測</li>
+  </ul>
+  <Figure src="project-cs/result-3.png" alt="RS偽裝偵測結果" />
+
+  <h4>影像成果</h4>
+  <Figure src="project-cs/result-4-1.png" alt="影像成果的參數" />
+  <Figure
+    src="project-cs/result-4-2.png"
+    alt="Norway 原圖、影像分割圖、建構式偽裝影像，以及兩張偽裝影像"
+  />
+
+  <h3>結論</h3>
+  <p>綜合以上報告，我們的演算法</p>
+  <ol class="cjk">
+    <li>利用兩階段藏密與可變進制達到相當高的藏密量</li>
+    <li>利用可變動的參數組合使演算法具備高彈性</li>
+    <li>利用建構性影像等方式躲避偽裝偵測，增加隱密性</li>
+    <li>在藏密前可計算出藏密量與影像期望變動量，省下尋找最佳參數的時間成本</li>
+  </ol>
+</Base>

@@ -1,0 +1,5 @@
+import proxyquire from "proxyquire";
+proxyquire("relative_path_to_your_module", {
+  // path_to_external_module must be same to the path you imported in your module
+  "path_to_external_module": { module_name: stub_object_you_created},
+});

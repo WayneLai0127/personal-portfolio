@@ -1,0 +1,31 @@
+import proxyquire from "proxyquire";
+import sinon from "sinon";
+import { expect } from "chai";
+const expectedResult: any[] = [
+  {
+    id: 1,
+    name: "test",
+    price: 100,
+    quantity: 1,
+  },
+];
+const knexQuery = createKnexQueryStub(expectedResult);
+const knexStub = sinon.stub().returns(knexQuery);
+const orderModel = proxyquire("../../src/models/order", {
+  "../db/mysql": { db: knexStub },
+  // other dependencies that requires stubbing
+  "../other/dependency": { dependencyModule: sinonStubObject },
+});
+
+describe("/models/order", () => {
+  describe("attachOrderItem()", async () => {
+    it("Success", async () => {
+      const order = {
+        id: 1,
+        items: [],
+      };
+      await orderModel.attachOrderItem(order);
+      expect(order.items).to.deep.equal(expectedResult);
+    });
+  });
+});

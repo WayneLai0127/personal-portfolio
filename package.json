@@ -1,12 +1,12 @@
 {
   "name": "personal-portfolio",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "description": "Portfolio of Wayne",
+  "type": "module",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build --webpack",
-    "postbuild": "node scripts/pagefind.mjs",
-    "start": "next start"
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview"
   },
   "repository": {
     "type": "git",
@@ -14,36 +14,20 @@
   },
   "author": "Wayne",
   "license": "MIT",
-  "bugs": {
-    "url": "https://github.com/WayneLai0127/personal-portfolio/issues"
-  },
-  "homepage": "https://github.com/WayneLai0127/personal-portfolio#readme",
+  "homepage": "https://wayne-swe.vercel.app",
+  "packageManager": "pnpm@10.34.6",
   "dependencies": {
-    "next": "^16.4.6",
-    "nextra": "^4.6.1",
-    "nextra-theme-docs": "^4.6.1",
-    "react": "^19.3.0",
-    "react-dom": "^19.3.0"
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.5"
   },
   "devDependencies": {
-    "@types/node": "^24.19.0",
-    "@types/react": "^19.3.0",
-    "@types/react-dom": "^19.3.0",
-    "pagefind": "^1.5.2",
+    "@astrojs/check": "^0.9.12",
     "typescript": "^5.9.3"
   },
-  "packageManager": "pnpm@10.34.6",
   "pnpm": {
     "overrides": {
-      "@xmldom/xmldom": "^0.9.12",
-      "cross-spawn": "^7.1.1",
-      "dompurify": "^3.4.17",
-      "es-toolkit": "^1.53.1",
-      "katex": "^0.18.2",
-      "minimatch": "^11.0.8",
-      "parse5": "^8.1.1",
-      "semver": "^7.8.6",
-      "zod": "~4.3.6"
+      "css-what": "^8.1.0",
+      "domutils": "^4.1.0"
     }
   }
 }

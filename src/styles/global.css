@@ -1,0 +1,73 @@
+/* Reading styles for the plain HTML pages. The keyboard scene brings its own. */
+:root {
+  --paper: #f1f1ec;
+  --cap: #fff;
+  --ink: #171715;
+  --soft: #55564f;
+  --line: #cfd0c7;
+  --desk: #5d7a63;
+  --lit: #ffe2b8;
+  --sans: 'Helvetica Neue', Helvetica, Arial, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 1.0625rem/1.7 var(--sans); overflow-wrap: break-word;
+}
+a { color: inherit; text-decoration-color: var(--desk); text-decoration-thickness: 2px; text-underline-offset: .2em; }
+a:hover { background: var(--lit); }
+:focus-visible { outline: 3px solid var(--desk); outline-offset: 2px; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 1rem; top: 1rem; background: var(--cap); padding: .5rem 1rem; }
+
+.site-header, main { max-width: 46rem; margin: 0 auto; padding: 0 1.25rem; }
+.site-header { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; justify-content: space-between; padding-top: 1.5rem; }
+.site-header nav { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
+.site-name { font-weight: 700; text-decoration: none; }
+main { padding-top: 3rem; padding-bottom: 6rem; }
+
+h1, h2, h3, h4 { line-height: 1.25; text-wrap: balance; }
+h1 { font-size: clamp(2rem, 6vw, 3rem); letter-spacing: -.02em; margin: 0 0 2rem; }
+h2 { font-size: 1.6rem; margin: 3.5rem 0 1rem; }
+h3 { font-size: 1.2rem; margin: 2.25rem 0 .75rem; }
+h4 { font-size: 1.0625rem; margin: 1.75rem 0 .5rem; }
+[id] { scroll-margin-top: 1.5rem; }
+blockquote { margin: 1.5rem 0; padding: .25rem 0 .25rem 1.25rem; border-left: 3px solid var(--desk); color: var(--soft); }
+hr { border: 0; border-top: 1px solid var(--line); margin: 3rem 0; }
+
+figure { margin: 2rem 0; }
+figure img, figure video { display: block; max-width: 100%; height: auto; margin: 0 auto; border-radius: 6px; }
+figure.half img { width: min(100%, 24rem); }
+figcaption { margin-top: .6rem; text-align: center; font-size: .9375rem; color: var(--soft); }
+.side-by-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; align-items: start; }
+.side-by-side figure { margin: 0; }
+
+code { font: .9em var(--mono); background: var(--cap); border: 1px solid var(--line); border-radius: 4px; padding: .1em .35em; }
+.code { margin: 1.5rem 0; background: var(--cap); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.code .file { margin: 0; padding: .5rem 1rem; border-bottom: 1px solid var(--line); font: .875rem var(--mono); color: var(--soft); }
+.code pre { margin: 0; padding: 1rem 0; overflow-x: auto; background: none !important; font-size: .875rem; line-height: 1.6; }
+.code pre code { display: block; width: max-content; min-width: 100%; border: 0; background: none; padding: 0; font-size: 1em; }
+.code .line { display: inline-block; width: 100%; padding: 0 1rem; }
+.code .marked { background: var(--lit); }
+.code.numbers code { counter-reset: line; }
+.code.numbers .line::before { counter-increment: line; content: counter(line); display: inline-block; width: 1.5rem; margin-right: 1rem; text-align: right; color: var(--soft); }
+
+.table { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .9375rem; }
+th, td { text-align: left; vertical-align: top; padding: .6rem .75rem; border-bottom: 1px solid var(--line); }
+
+.timeline { list-style: none; padding: 0; margin: 0; }
+.timeline li { padding: 1rem 0; border-top: 1px solid var(--line); }
+.timeline h3, .timeline p { margin: 0; }
+.time { color: var(--soft); font-variant-numeric: tabular-nums; }
+.skills { margin: 0; }
+.skills > div { position: relative; display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; padding: 1rem 0 1rem 12rem; border-top: 1px solid var(--line); }
+.skills dt { position: absolute; left: 0; font-weight: 700; }
+.skills dd { margin: 0; display: flex; align-items: center; gap: .5rem; }
+.skills img { width: 30px; height: 30px; }
+@media (max-width: 40rem) { .skills > div { padding-left: 0; } .skills dt { position: static; flex-basis: 100%; } }
+.pages li { margin: .4rem 0; }
+.cjk { list-style: cjk-ideographic; padding-left: 2.5em; }

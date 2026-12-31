@@ -1,0 +1,14 @@
+MenuBarExtra() {
+  // menu bar on click window
+} label: {
+    let colors: [String: NSColor] = ["UNKNOWN":.red, "IDLE":.gray, "RUNNING":.green]
+    let configuration = NSImage.SymbolConfiguration(pointSize: 12, weight: .light)
+        //! notice I called monitor.portStatusCode directly
+        .applying(.init(paletteColors: [monitor.portStatusCode]))
+    let image = NSImage(systemSymbolName: "circle.fill", accessibilityDescription: nil)
+    let updateImage = image?.withSymbolConfiguration(configuration)
+    Image(nsImage: updateImage!)
+    if monitor.showPortNumber {
+        Text("\(String(monitor.portNum))").font(.system(size: 3))
+    }
+}

@@ -1,0 +1,133 @@
+---
+import Base from '../layouts/Base.astro'
+import { Image } from 'astro:assets'
+import type { ImageMetadata } from 'astro'
+import { pages } from '../data/site'
+
+const icons = import.meta.glob<{ default: ImageMetadata }>('/src/assets/skills/*.jpg', { eager: true })
+const icon = (name: string) => icons[`/src/assets/skills/${name}.jpg`].default
+
+const jobs = [
+  { time: '2023/12 - present', title: 'Backend Developer', place: '97 Technology' },
+  { time: '2022/06 - 2023/05 | 1 year', title: 'Backend Developer', place: 'Brilltek Technology' },
+  {
+    time: '2021/09 - 2022/06 | 10 months',
+    title: 'Intern Assistant Engineer',
+    place: 'Tankong Precision Technology'
+  },
+  {
+    time: '2019/09 - 2022/06 | 4 years',
+    title: "Bachelor's Degree in Information Management, Double Majored in Computer Science",
+    place: 'National Chung Hsing University'
+  }
+]
+
+const skills = {
+  Language: [['typescript', 'Typescript'], ['python', 'Python']],
+  'Backend Framework': [['expressjs', 'ExpressJS'], ['nextjs', 'NextJS']],
+  DB: [
+    ['mysql', 'MySQL'],
+    ['postgresql', 'PostgreSQL'],
+    ['redis', 'Redis'],
+    ['elasticsearch', 'Elasticsearch'],
+    ['firestore', 'Firestore'],
+    ['s3', 'S3']
+  ],
+  Frontend: [['nextjs', 'NextJS'], ['react', 'React'], ['vue', 'Vue']],
+  Development: [
+    ['agiledevelopment', 'Agile'],
+    ['git', 'Git'],
+    ['nodejs', 'Node.js'],
+    ['npm', 'npm'],
+    ['bun', 'bun']
+  ],
+  Cloud: [['gcp', 'GCP'], ['aws', 'AWS']]
+}
+---
+
+<Base>
+  <h1>Wayne</h1>
+
+  <section lang="zh-Hant">
+    <h2>簡介</h2>
+    <p>你好，我叫 Wayne，謝謝你造訪我的網頁 👋</p>
+    <p>
+      我是一名具有 1 年後端工程工作經歷的全端開發者，擅長 Typescript 與 Python 語言， Nodejs 和 Express
+      等後端技術， 並具備 MySQL、Redis、ElasticSearch、 MinIO、Google Firestore 等資料儲存技術和 GCP、AWS
+      等雲端平台經驗。
+    </p>
+    <p>
+      我在 2022 年畢業於國立中興大學，取得了資訊管理與資訊工程雙主修學位，我對網頁開發有濃厚興趣，喜歡利用技術解決生活中的各種問題。
+    </p>
+    <p>
+      過去一年我曾在博睿科技股份有限公司工作，負責 CRM（客戶關係管理系統）專案後端、與機聯網專案的開發和維護，
+      CRM 專案目的是替公司有效地管理客戶關係，提供一個全面的平台，讓公司更好地與客戶互動、追蹤銷售和提供支持。
+      我與前端人員共同合作，使用 ExpressJS, RestAPI, MySQL, Redis
+      等技術開發這個專案，以確保它能夠實現公司的業務需求。
+    </p>
+    <p>
+      除了工作專案外，我也替公司撰寫自動化腳本，用於同步 feature ticket 在 Gitlab 和 Notion
+      的狀態。這項工作幫助團隊更好地管理項目進展，提高了整體效率。
+    </p>
+  </section>
+
+  <section>
+    <h2>Timeline</h2>
+    <ol class="timeline">
+      {
+        jobs.map((job) => (
+          <li>
+            <p class="time">{job.time}</p>
+            <h3>{job.title}</h3>
+            <p>@ {job.place} | Taichung</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section>
+    <h2>Language Proficiency</h2>
+    <h3>TOEIC - 930 分</h3>
+    <p lang="zh-Hant">聽力 - 495 分<br />閱讀 - 435 分</p>
+  </section>
+
+  <section>
+    <h2>Skills</h2>
+    <dl class="skills">
+      {
+        Object.entries(skills).map(([group, items]) => (
+          <div>
+            <dt>{group}</dt>
+            {items.map(([file, name]) => (
+              <dd>
+                <Image src={icon(file)} alt="" width={30} height={30} densities={[1, 2]} />
+                {name}
+              </dd>
+            ))}
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <section id="pages">
+    <h2>All pages</h2>
+    <ul class="pages">
+      {
+        pages.slice(1).map((page) => (
+          <li>
+            <a href={page.href}>{page.title}</a>
+            {page.children && (
+              <ul>
+                {page.children.map((child) => (
+                  <li><a href={child.href}>{child.title}</a></li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>
