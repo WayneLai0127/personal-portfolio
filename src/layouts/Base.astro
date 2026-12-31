@@ -6,8 +6,10 @@ interface Props {
   title?: string
   description?: string
   lang?: 'en' | 'zh-Hant'
+  /** Let the page use the whole window */
+  full?: boolean
 }
-const { title, description = site.description, lang = 'en' } = Astro.props
+const { title, description = site.description, lang = 'en', full = false } = Astro.props
 const fullTitle = title ? `${title} – ${site.title}` : site.title
 const url = new URL(Astro.url.pathname, Astro.site)
 ---
@@ -26,7 +28,7 @@ const url = new URL(Astro.url.pathname, Astro.site)
     <meta property="og:url" content={url} />
     <meta property="og:type" content="website" />
   </head>
-  <body>
+  <body class:list={{ full }}>
     <a class="skip" href="#content">Skip to content</a>
     <header class="site-header">
       <a class="site-name" href="/">Wayne</a>

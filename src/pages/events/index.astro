@@ -1,0 +1,51 @@
+---
+import { getImage } from 'astro:assets'
+import Base from '../../layouts/Base.astro'
+import { emptySlots, events } from '../../data/events'
+
+const badges = await Promise.all(
+  events.map(async ({ photo, ...event }) => ({
+    ...event,
+    ...(photo && { photo: (await getImage({ src: photo, width: 640 })).src })
+  }))
+)
+const slots = Array.from({ length: emptySlots }, () => ({ empty: true }))
+---
+
+<Base title="Events" full>
+  <h1 class="visually-hidden">Conference badges</h1>
+  <div id="badges" data-badges={JSON.stringify([...badges, ...slots])}>
+    <noscript>
+      <ul>
+        {
+          events.map((event) => (
+            <li>
+              {event.name}, {event.date}, {event.place}
+              {event.notes?.map((note) => (
+                <>
+                  {' '}
+                  <a href={note.href}>{note.label}</a>
+                </>
+              ))}
+            </li>
+          ))
+        }
+      </ul>
+    </noscript>
+  </div>
+</Base>
+
+<style>
+  #badges {
+    position: relative;
+    flex: 1;
+    min-height: 34rem;
+  }
+</style>
+
+<script>
+  import { init } from '../../scripts/event-badges.js'
+
+  const container = document.getElementById('badges')!
+  init(container, JSON.parse(container.dataset.badges!))
+</script>

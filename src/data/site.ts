@@ -18,6 +18,7 @@ export const pages: Page[] = [
   { title: 'Introduction', href: '/' },
   { title: 'Educational Background', href: '/education' },
   { title: '資工系專題 - PCDIRDH', href: '/independent-study-cs' },
+  { title: 'Conference badges', href: '/events' },
   {
     title: 'AWS Dev Day 2023',
     href: '/events/aws-dev-day-2023',
