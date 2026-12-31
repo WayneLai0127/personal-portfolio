@@ -1,8 +1,7 @@
 /* EventBadges: the lanyard bunch that hangs under the lifted E cap.
    Self-contained: init(container, data) -> instance, destroy(container).
    It injects its own styles, listens on the container (plus one document keydown for E / Esc) and removes all of it on destroy. */
-import keyE from '../assets/events-keys/key-e.webp?url';
-import keyRow from '../assets/events-keys/key-row.webp?url';
+import keyE from '../assets/key-e.webp?url';
 
   const CSS = `
 .eb-root { --ink:#171614; --ink-soft:#55524c; --paper:#fbfaf6; --line:#dedbd2;
@@ -17,10 +16,6 @@ import keyRow from '../assets/events-keys/key-row.webp?url';
 .eb-root *, .eb-root *::before, .eb-root *::after { box-sizing:border-box; }
 .eb-root button { font:inherit; color:inherit; }
 .eb-straps { position:absolute; inset:0; width:100%; height:100%; z-index:1; pointer-events:none; }
-
-/* the row the E cap was lifted from */
-.eb-board { position:absolute; left:0; right:0; bottom:0; z-index:0; overflow:hidden; pointer-events:none; }
-.eb-board img { position:absolute; top:0; max-width:none; }
 
 .eb-head { position:absolute; z-index:3; left:40px; top:30px; max-width:290px; }
 .eb-head h2 { font:700 clamp(40px,5vw,68px)/.95 var(--head); letter-spacing:-.04em; margin:0 0 .22em -.03em; }
@@ -102,10 +97,10 @@ import keyRow from '../assets/events-keys/key-row.webp?url';
 .eb-has-pick .eb-caption { opacity:0; }
 .eb-live { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 
-.eb-narrow .eb-head { left:16px; top:12px; max-width:none; right:16px; display:flex; align-items:baseline; gap:10px; }
-.eb-narrow .eb-head h2 { font-size:30px; margin:0; }
-.eb-narrow .eb-head p { font-size:15px; margin:0; }
-.eb-narrow .eb-head ul, .eb-narrow .eb-head .eb-hint { display:none; }
+.eb-short .eb-head { left:16px; top:12px; max-width:none; right:16px; display:flex; align-items:baseline; gap:10px; }
+.eb-short .eb-head h2 { font-size:30px; margin:0; }
+.eb-short .eb-head p { font-size:15px; margin:0; }
+.eb-short .eb-head ul, .eb-short .eb-head .eb-hint { display:none; }
 .eb-narrow .eb-bar kbd { display:none; }
 
 /* reduced motion: nothing swings, flipping is a cut */
@@ -141,7 +136,6 @@ import keyRow from '../assets/events-keys/key-row.webp?url';
     root.className = 'eb-root'; root.setAttribute('aria-label', 'Events: conference badges');
     const real = data.filter(d => !d.empty), emptyN = data.length - real.length;
     root.innerHTML = `
-      <div class="eb-board" aria-hidden="true"><img src="${keyRow}" alt=""></div>
       <canvas class="eb-straps" aria-hidden="true"></canvas>
       <div class="eb-head">
         <h2>Events</h2>
@@ -159,7 +153,7 @@ import keyRow from '../assets/events-keys/key-row.webp?url';
       <div class="eb-live" aria-live="polite"></div>`;
     container.append(root);
     const $ = s => root.querySelector(s);
-    const canvas = $('.eb-straps'), ctx = canvas.getContext('2d'), list = $('.eb-list'), capEl = $('.eb-cap'), board = $('.eb-board');
+    const canvas = $('.eb-straps'), ctx = canvas.getContext('2d'), list = $('.eb-list'), capEl = $('.eb-cap');
     const veil = $('.eb-veil'), bar = $('.eb-bar'), caption = $('.eb-caption'), live = $('.eb-live'), hint = $('.eb-hint');
     const say = t => { live.textContent = ''; setTimeout(() => { live.textContent = t; }, 30); };
 
@@ -190,7 +184,7 @@ import keyRow from '../assets/events-keys/key-row.webp?url';
     const N = badges.length;
 
     // ---- layout -------------------------------------------------------------------------------
-    let W = 0, H = 0, narrow = false, capW = 150, capH = 112, capY = 26, ancY = 0, W0 = 340, H0 = 523, bw = 150, bh = 230, s0 = 0.44, rows = 1, pitch = 100, stageY = 40;
+    let W = 0, H = 0, narrow = false, short = false, capW = 150, capH = 112, capY = 26, ancY = 0, W0 = 340, H0 = 523, bw = 150, bh = 230, s0 = 0.44, rows = 1, pitch = 100, stageY = 40;
     const cap = { x: 0, y: 0, vx: 0, vy: 0, drag: false };
     let picked = null, grab = null, suppressClick = false, lastShuffle = 0;
     const shuffled = n => { const a = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -199,19 +193,17 @@ import keyRow from '../assets/events-keys/key-row.webp?url';
 
     function layout() {
       W = root.clientWidth; H = root.clientHeight; narrow = W < 620;
-      root.classList.toggle('eb-narrow', narrow); root.classList.toggle('eb-still', still);
+      short = W < 900 || (W < 1150 && H < 760);      // no room for the list beside the badges
+      root.classList.toggle('eb-narrow', narrow); root.classList.toggle('eb-short', short); root.classList.toggle('eb-still', still);
       hint.innerHTML = still ? 'Pick a badge to look closer.' : 'Pull one, pick it to look closer, or shake the <kbd>E</kbd>.';
       const dpr = Math.min(2, devicePixelRatio || 1); canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      capW = clamp(W * 0.1, 96, 144); capH = capW * 518 / 496; capY = narrow ? 56 : 22; ancY = capY + capH * 0.93;
+      capW = clamp(W * 0.1, 96, 144); capH = capW * 518 / 496; capY = short ? 56 : 22; ancY = capY + capH * 0.93;
       capEl.style.width = capW + 'px'; capEl.style.height = capH + 'px';
-      // key-row.webp is 17 keys wide, with the middle of the hole 5 keys from its left edge.
-      const u = capW * 1.1, boardH = Math.round(u * 0.72), row = board.firstElementChild;
-      board.style.height = boardH + 'px'; row.style.width = 17 * u + 'px'; row.style.left = W / 2 - 5 * u + 'px';
       W0 = Math.round(Math.min(340, W - 56, (H - 130) * RATIO)); H0 = Math.round(W0 / RATIO);
       stageY = Math.max(18, (H - H0 - 78) / 2 + 6);
       bar.style.top = Math.min(H - 54, stageY + H0 + 18) + 'px';
-      caption.style.bottom = boardH + 14 + 'px';
-      const top0 = ancY, bot = H - boardH - 22, availH = bot - top0, m = narrow ? 30 : still && W > 1100 ? 350 : 40;   // the still grid keeps clear of the heading
+      caption.style.bottom = '14px';
+      const top0 = ancY, bot = H - 48, availH = bot - top0, m = narrow ? 30 : still && W > 1100 ? 350 : 40;   // the still grid keeps clear of the heading
       const bwMax = Math.min(narrow ? 104 : 158, W0);
       const fits = (w, overlap) => {                   // can N badges of width w hang here? sets homes when they can
         bw = w; bh = w / RATIO; const strapMin = Math.max(54, bh * 0.4);
