@@ -48,4 +48,8 @@ const slots = Array.from({ length: emptySlots }, () => ({ empty: true }))
 
   const container = document.getElementById('badges')!
   init(container, JSON.parse(container.dataset.badges!))
+
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !e.defaultPrevented) location.assign('/')
+  })
 </script>

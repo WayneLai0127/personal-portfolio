@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro'
 import { pages } from '../data/site'
+import { ITEMS } from '../data/keyboard'
+import '../styles/keyboard.css'
 
 const jobs = [
   { time: '2023/12 - present', title: 'Backend Developer, unofficial tool guy', place: '97 Technology' },
@@ -16,72 +18,123 @@ const jobs = [
     place: 'National Chung Hsing University'
   }
 ]
+
+const withKey = new Set(Object.values(ITEMS).flatMap((item) => [item.goto, ...(item.links ?? []).map((link) => link.href)]))
+const withoutKey = pages
+  .slice(1)
+  .flatMap((page) => [page, ...(page.children ?? [])])
+  .filter((page) => !withKey.has(page.href))
+  .map(({ title, href }) => ({ title, href }))
 ---
 
 <Base>
-  <h1 class="visually-hidden">Wayne</h1>
+  <script is:inline>
+    if (!location.search.includes('plain')) {
+      const canvas = document.createElement('canvas')
+      if (canvas.getContext('webgl2')) document.documentElement.classList.add('kb')
+    }
+  </script>
 
-  <section lang="zh-Hant">
-    <h2>簡介</h2>
-    <p>你好，我叫 Wayne，謝謝你造訪我的網頁 👋</p>
-    <p>
-      我是一名以後端為主的全端開發者，自 2023 年 12 月起在台中的 97 Technology 擔任後端工程師，平常也替團隊做些小工具，是字面意義上的「工具人」。我擅長 Typescript 與 Python 語言，Nodejs 和 Express 等後端技術，並具備 MySQL、Redis、ElasticSearch、MinIO、Google Firestore 等資料儲存技術和 GCP、AWS 等雲端平台經驗。
-    </p>
-    <p>
-      我在 2022 年畢業於國立中興大學，取得了資訊管理與資訊工程雙主修學位，我對網頁開發有濃厚興趣，喜歡利用技術解決生活中的各種問題。
-    </p>
-    <p>
-      遇到一直困擾我的小事，我會自己做個小工具來解決。本機伺服器常常開了就忘記關，所以有了 <a href="/projects/port-pulse">Port Pulse</a>；LINE 的通知只顯示每個聊天室的最新一則訊息，所以有了 <a href="/projects/better-line-notification">Better Line Notification</a>。
-    </p>
-    <p>
-      我習慣用鍵盤操作電腦，做的工具也常以快捷鍵為主，例如 <a href="/projects/chat-plus-for-synology">Chat+ for Synology</a> 和 <a href="/projects/quick-history-viewer">Quick History Viewer</a>。
-    </p>
-    <p>
-      2022 年 6 月到 2023 年 5 月，我在博睿科技股份有限公司工作，負責 CRM（客戶關係管理系統）專案後端、與機聯網專案的開發和維護，CRM 專案目的是替公司有效地管理客戶關係，提供一個全面的平台，讓公司更好地與客戶互動、追蹤銷售和提供支持。我與前端人員共同合作，使用 ExpressJS, RestAPI, MySQL, Redis 等技術開發這個專案，以確保它能夠實現公司的業務需求。
-    </p>
-    <p>
-      除了工作專案外，我也替博睿科技撰寫自動化腳本，用於同步 feature ticket 在 Gitlab 和 Notion 的狀態。這項工作幫助團隊更好地管理項目進展，提高了整體效率。
-    </p>
-  </section>
+  <div id="kb" data-pages={JSON.stringify(withoutKey)}>
+    <div id="stage" aria-hidden="true"></div>
 
-  <section>
-    <h2>Timeline</h2>
-    <ol class="timeline">
-      {
-        jobs.map((job) => (
-          <li>
-            <p class="time">{job.time}</p>
-            <h3>{job.title}</h3>
-            <p>@ {job.place} | Taichung</p>
-          </li>
-        ))
-      }
-    </ol>
-  </section>
+    <header id="hud">
+      <h1>Wayne</h1>
+      <p class="who">Backend and full-stack developer in Taichung, Taiwan.</p>
+      <p class="hint key-only">The keys tipped up with light under them<span class="dot"></span>open things. <b>Press one on your own keyboard.</b> <kbd>/</kbd> lists everything. Pinch to zoom, drag to look around.</p>
+      <p class="hint touch-only">The keys tipped up with light under them<span class="dot"></span>open things. <b>Tap one.</b> Pinch to zoom in.</p>
+    </header>
 
-  <section>
-    <h2>Language Proficiency</h2>
-    <h3>TOEIC - 930 分</h3>
-    <p lang="zh-Hant">聽力 - 495 分<br />閱讀 - 435 分</p>
-  </section>
+    <div id="bar">
+      <button class="chip" id="back" type="button">Back <kbd>esc</kbd></button>
+      <button class="chip" id="fullView" type="button">Full view <kbd>esc</kbd></button>
+      <button class="chip wide-only" id="openPalette" type="button">List everything <kbd>⌘K</kbd></button>
+      <button class="chip wide-only" id="sound" type="button" aria-pressed="false">Key sounds: off</button>
+    </div>
 
-  <section id="pages">
-    <h2>All pages</h2>
-    <ul class="pages">
-      {
-        pages.slice(1).map((page) => (
-          <li>
-            <a href={page.href}>{page.title}</a>
-            {page.children && (
-              <ul>
-                {page.children.map((child) => (
-                  <li><a href={child.href}>{child.title}</a></li>
-                ))}
-              </ul>
-            )}
-          </li>
-        ))
-      }
-    </ul>
-  </section>
+    <div id="tip" aria-hidden="true"></div>
+
+    <article class="sheet" id="sheet" tabindex="-1" aria-live="polite"><div class="sheet-scroll" id="sheetBody"></div></article>
+
+    <div id="palette" role="dialog" aria-modal="true" aria-label="Jump to">
+      <div class="box">
+        <input id="q" type="text" placeholder="Jump to…" autocomplete="off" spellcheck="false" role="combobox" aria-label="Jump to" aria-expanded="true" aria-controls="results">
+        <ul id="results" role="listbox"></ul>
+      </div>
+    </div>
+  </div>
+
+  <div id="plain">
+    <h1 class="visually-hidden">Wayne</h1>
+
+    <section id="about" lang="zh-Hant">
+      <h2>簡介</h2>
+      <p>你好，我叫 Wayne，謝謝你造訪我的網頁 👋</p>
+      <p>
+        我是一名以後端為主的全端開發者，自 2023 年 12 月起在台中的 97 Technology 擔任後端工程師，平常也替團隊做些小工具，是字面意義上的「工具人」。我擅長 Typescript 與 Python 語言，Nodejs 和 Express 等後端技術，並具備 MySQL、Redis、ElasticSearch、MinIO、Google Firestore 等資料儲存技術和 GCP、AWS 等雲端平台經驗。
+      </p>
+      <p>
+        我在 2022 年畢業於國立中興大學，取得了資訊管理與資訊工程雙主修學位，我對網頁開發有濃厚興趣，喜歡利用技術解決生活中的各種問題。
+      </p>
+      <p>
+        遇到一直困擾我的小事，我會自己做個小工具來解決。本機伺服器常常開了就忘記關，所以有了 <a href="/projects/port-pulse">Port Pulse</a>；LINE 的通知只顯示每個聊天室的最新一則訊息，所以有了 <a href="/projects/better-line-notification">Better Line Notification</a>。
+      </p>
+      <p>
+        我習慣用鍵盤操作電腦，做的工具也常以快捷鍵為主，例如 <a href="/projects/chat-plus-for-synology">Chat+ for Synology</a> 和 <a href="/projects/quick-history-viewer">Quick History Viewer</a>。
+      </p>
+      <p>
+        2022 年 6 月到 2023 年 5 月，我在博睿科技股份有限公司工作，負責 CRM（客戶關係管理系統）專案後端、與機聯網專案的開發和維護，CRM 專案目的是替公司有效地管理客戶關係，提供一個全面的平台，讓公司更好地與客戶互動、追蹤銷售和提供支持。我與前端人員共同合作，使用 ExpressJS, RestAPI, MySQL, Redis 等技術開發這個專案，以確保它能夠實現公司的業務需求。
+      </p>
+      <p>
+        除了工作專案外，我也替博睿科技撰寫自動化腳本，用於同步 feature ticket 在 Gitlab 和 Notion 的狀態。這項工作幫助團隊更好地管理項目進展，提高了整體效率。
+      </p>
+    </section>
+
+    <section>
+      <h2>Timeline</h2>
+      <ol class="timeline">
+        {
+          jobs.map((job) => (
+            <li>
+              <p class="time">{job.time}</p>
+              <h3>{job.title}</h3>
+              <p>@ {job.place} | Taichung</p>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section id="languages">
+      <h2>Language Proficiency</h2>
+      <h3>TOEIC - 930 分</h3>
+      <p lang="zh-Hant">聽力 - 495 分<br />閱讀 - 435 分</p>
+    </section>
+
+    <section id="pages">
+      <h2>All pages</h2>
+      <ul class="pages">
+        {
+          pages.slice(1).map((page) => (
+            <li>
+              <a href={page.href}>{page.title}</a>
+              {page.children && (
+                <ul>
+                  {page.children.map((child) => (
+                    <li><a href={child.href}>{child.title}</a></li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
 </Base>
+
+<script>
+  import { run } from '../scripts/keyboard.js'
+
+  if (document.documentElement.classList.contains('kb')) run()
+</script>

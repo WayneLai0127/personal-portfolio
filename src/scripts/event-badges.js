@@ -31,7 +31,7 @@
 .eb-head li { padding:5px 0; border-top:1px solid rgba(23,22,20,.16); display:flex; gap:.7em; }
 .eb-head li span { color:var(--ink-soft); font-variant-numeric:tabular-nums; flex:none; }
 .eb-head kbd, .eb-bar kbd { display:inline-block; min-width:1.55em; padding:.24em .42em .3em; font:700 .8em/1 var(--head); text-align:center;
-  background:#fff; color:#111; border-radius:.38em; box-shadow:0 0 0 1px #c9c5ba, 0 2px 0 #c9c5ba; }
+  background:#fff; color:#111; border-radius:.5em; corner-shape:squircle; box-shadow:0 0 0 1px #c9c5ba, 0 2px 0 #c9c5ba; }
 
 .eb-cap { position:absolute; left:0; top:0; z-index:2; padding:0; border:0; background:none; cursor:grab; touch-action:none; transform-origin:50% 100%; }
 .eb-cap:active { cursor:grabbing; }
@@ -43,7 +43,7 @@
 .eb-badge.eb-grab { cursor:grabbing; }
 .eb-flip { position:absolute; inset:0; transform-style:preserve-3d; transform:perspective(1500px) rotateY(0deg); transition:transform .55s cubic-bezier(.3,1.25,.45,1); }
 .eb-flipped .eb-flip { transform:perspective(1500px) rotateY(180deg); }
-.eb-front, .eb-back { position:absolute; inset:0; width:100%; height:100%; margin:0; padding:0; border:0; border-radius:2.4%/1.6%; overflow:hidden;
+.eb-front, .eb-back { position:absolute; inset:0; width:100%; height:100%; margin:0; padding:0; border:0; border-radius:4.6%/3%; corner-shape:squircle; overflow:hidden;
   -webkit-backface-visibility:hidden; backface-visibility:hidden; background:var(--paper);
   box-shadow:0 0 0 1px rgba(20,20,18,.16), 14px 20px 26px -8px rgba(60,40,12,.42); }
 .eb-front { display:block; cursor:inherit; text-align:left; }
