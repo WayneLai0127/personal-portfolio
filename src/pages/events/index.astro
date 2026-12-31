@@ -9,7 +9,7 @@ const badges = await Promise.all(
     ...event,
     when: days(event),
     whenShort: days(event, 'short'),
-    ...(photo && { photo: (await getImage({ src: photo, width: 640 })).src })
+    ...(photo && { photo: (await getImage({ src: photo, width: 640 })).src, ratio: photo.width / photo.height })
   }))
 )
 const slots = Array.from({ length: emptySlots }, () => ({ empty: true }))
