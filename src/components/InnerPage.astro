@@ -3,7 +3,7 @@ import type { ComponentProps } from 'astro/types'
 import Base from '../layouts/Base.astro'
 import Keyboard from './Keyboard.astro'
 
-type Props = Pick<ComponentProps<typeof Base>, 'title' | 'description' | 'lang'> & {
+type Props = Pick<ComponentProps<typeof Base>, 'title' | 'description' | 'lang' | 'article'> & {
   /** Projects lead with a picture. The other pages are a column of text */
   kind?: 'project' | 'reading'
 }

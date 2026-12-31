@@ -1,6 +1,8 @@
 export const site = {
-  title: "Wayne's Portfolio",
-  description: "I'm Wayne, a backend developer in Taichung. I make small tools for small annoyances.",
+  title: 'Wayne Lai',
+  homeTitle: 'Wayne Lai – Backend developer in Taichung',
+  description:
+    "I'm Wayne Lai, a backend developer in Taichung, Taiwan. I make small tools for small annoyances, such as Port Pulse and Better Line Notification.",
   email: 'fssher107@gmail.com',
   repo: 'https://github.com/WayneLai0127/personal-portfolio'
 }

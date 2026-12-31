@@ -13,7 +13,11 @@ const badges = await Promise.all(
 const slots = Array.from({ length: emptySlots }, () => ({ empty: true }))
 ---
 
-<Base title="Events" full>
+<Base
+  title="Conference badges: AWS Dev Day and GDG DevFest"
+  description="My badges from AWS Dev Day 2023 in Taipei and GDG DevFest Taichung 2023, with links to my notes from the talks, in Chinese."
+  full
+>
   <h1 class="visually-hidden">Conference badges</h1>
   <div id="badges" data-badges={JSON.stringify([...badges, ...slots])}></div>
   <div id="list"><EventList photos /></div>

@@ -8,7 +8,10 @@ import port_pulse_icon_before_swift from '../../snippets/port-pulse-icon-before.
 import port_pulse_icon_after_swift from '../../snippets/port-pulse-icon-after.swift.txt?raw'
 ---
 
-<InnerPage kind="project" title="Port Pulse">
+<InnerPage kind="project"
+  title="Port Pulse: see what's on a port, from the Mac menu bar"
+  description="A macOS menu bar app that shows what is listening on a port and how long it has been running, and stops the local servers you no longer need."
+>
   <div class="lead">
     <ProjectTitle />
     <Figure
@@ -103,7 +106,7 @@ import port_pulse_icon_after_swift from '../../snippets/port-pulse-icon-after.sw
           and application window.
         </li>
       </ul>
-      <h3 id="challenge-toggle-not-reflecting-real-state-of-boolean">Challenge: Toggle not reflecting real state of boolean</h3>
+      <h3 id="challenge-toggle-not-reflecting-real-state-of-boolean"><span id="challenges-and-solutions"></span>Challenge: Toggle not reflecting real state of boolean</h3>
       <p>
         Clicking the toggle changes <code>monitor.showPortNumber</code>. But when the window opens again, the toggle
         <strong>shows its first value, not the current one</strong>.
