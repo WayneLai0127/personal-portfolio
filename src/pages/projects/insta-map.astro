@@ -1,24 +1,42 @@
 ---
-import Base from '../../layouts/Base.astro'
+import InnerPage from '../../components/InnerPage.astro'
+import MapDrawing from '../../components/MapDrawing.astro'
 import ProjectTitle from '../../components/ProjectTitle.astro'
 ---
 
-<Base title="insta-map">
+<InnerPage kind="project" title="insta-map">
   <ProjectTitle />
-  <h2 id="overview">Overview</h2>
-  <p>insta-map is a web app that shows Instagrammers' posts about places on a map. I started it in September 2023.</p>
-  <h2 id="what-it-does">What It Does</h2>
-  <ul>
-    <li>Each post is a pin on the map. Click a pin to see the name of the place and the review.</li>
-    <li>Pick one or more Instagram accounts to see only their posts.</li>
-  </ul>
-  <h2 id="built-with">Built With</h2>
-  <ul>
-    <li>TypeScript, Next.js and React</li>
-    <li>tRPC, and Prisma with MySQL</li>
-    <li>Google Maps</li>
-    <li>AWS S3 for images</li>
-  </ul>
-  <h2 id="github-repository">GitHub Repository</h2>
-  <p><a href="https://github.com/WayneLai0127/insta-map">insta-map on GitHub</a></p>
-</Base>
+  <MapDrawing />
+  <section>
+    <h2 id="overview">Overview</h2>
+    <div>
+      <p>insta-map is a web app that shows Instagrammers' posts about places on a map. I started it in September 2023.</p>
+    </div>
+  </section>
+  <section>
+    <h2 id="what-it-does">What It Does</h2>
+    <div>
+      <ul>
+        <li>Each post is a pin on the map. Click a pin to see the name of the place and the review.</li>
+        <li>Pick one or more Instagram accounts to see only their posts.</li>
+      </ul>
+    </div>
+  </section>
+  <section>
+    <h2 id="built-with">Built With</h2>
+    <div>
+      <ul>
+        <li>TypeScript, Next.js and React</li>
+        <li>tRPC, and Prisma with MySQL</li>
+        <li>Google Maps</li>
+        <li>AWS S3 for images</li>
+      </ul>
+    </div>
+  </section>
+  <section>
+    <h2 id="github-repository">GitHub Repository</h2>
+    <div>
+      <p><a href="https://github.com/WayneLai0127/insta-map">insta-map on GitHub</a></p>
+    </div>
+  </section>
+</InnerPage>

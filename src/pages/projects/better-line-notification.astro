@@ -1,49 +1,68 @@
 ---
-import Base from '../../layouts/Base.astro'
+import InnerPage from '../../components/InnerPage.astro'
 import ProjectTitle from '../../components/ProjectTitle.astro'
 import Figure from '../../components/Figure.astro'
 ---
 
-<Base title="Better Line Notification">
-  <ProjectTitle />
-  <h2 id="overview">Overview</h2>
-  <p>
-    LINE only shows the newest message of each chat in its notifications. Better Line Notification is an Android
-    app that stacks a chat's recent messages into one notification. You can read them all without opening LINE or
-    sending a read receipt.
-  </p>
-  <Figure
-    src="better-line-notification/notification.png"
-    alt="One notification with four stacked messages from a group chat, and another from a second chat"
-    caption="Recent messages of a chat in one notification. Demo data, not real chats."
-    size="half"
-  />
-  <h2 id="what-it-does">What It Does</h2>
-  <ul>
-    <li>
-      <strong>A mode for each chat:</strong> Stack the messages, show only the latest, leave LINE's notification as
-      it is, or hide it.
-    </li>
-    <li>
-      <strong>Buttons on the notification:</strong> Mark the chat as read, or bring it back in an hour.
-    </li>
-    <li><strong>Lock screen:</strong> Message content can be hidden while the phone is locked.</li>
-    <li>
-      <strong>Private:</strong> The app has no internet permission, so it can't send anything off your phone.
-    </li>
-  </ul>
-  <Figure
-    src="better-line-notification/chat-modes.png"
-    alt="The list of chats, with one chat open to choose between the four modes"
-    caption="Choosing a mode for a chat. Demo data, not real chats."
-    size="half"
-  />
-  <h2 id="built-with">Built With</h2>
-  <p>Kotlin. It needs Android 8.0 or later.</p>
-  <h2 id="github-repository">GitHub Repository</h2>
-  <p>
-    <a href="https://github.com/WayneLai0127/better-line-releases">Better Line Notification on GitHub</a>, with
-    downloads and install steps in Chinese and English.
-  </p>
-  <p class="note">Not affiliated with LINE or LY Corporation. LINE is a trademark of LY Corporation.</p>
-</Base>
+<InnerPage kind="project" title="Better Line Notification">
+  <div class="lead">
+    <ProjectTitle />
+    <Figure
+      src="better-line-notification/notification.png"
+      alt="One notification with four stacked messages from a group chat, and another from a second chat"
+      caption="Recent messages of a chat in one notification. Demo data, not real chats."
+      size="half"
+      stage="phone"
+      lead
+    />
+    <section>
+      <h2 id="overview">Overview</h2>
+      <p>
+        LINE only shows the newest message of each chat in its notifications. Better Line Notification is an Android
+        app that stacks a chat's recent messages into one notification. You can read them all without opening LINE or
+        sending a read receipt.
+      </p>
+    </section>
+  </div>
+  <div class="lead flip">
+    <section>
+      <h2 id="what-it-does">What It Does</h2>
+      <ul>
+        <li>
+          <strong>A mode for each chat:</strong> Stack the messages, show only the latest, leave LINE's notification as
+          it is, or hide it.
+        </li>
+        <li>
+          <strong>Buttons on the notification:</strong> Mark the chat as read, or bring it back in an hour.
+        </li>
+        <li><strong>Lock screen:</strong> Message content can be hidden while the phone is locked.</li>
+        <li>
+          <strong>Private:</strong> The app has no internet permission, so it can't send anything off your phone.
+        </li>
+      </ul>
+    </section>
+    <Figure
+      src="better-line-notification/chat-modes.png"
+      alt="The list of chats, with one chat open to choose between the four modes"
+      caption="Choosing a mode for a chat. Demo data, not real chats."
+      size="half"
+      stage="phone"
+    />
+  </div>
+  <section>
+    <h2 id="built-with">Built With</h2>
+    <div>
+      <p>Kotlin. It needs Android 8.0 or later.</p>
+    </div>
+  </section>
+  <section>
+    <h2 id="github-repository">GitHub Repository</h2>
+    <div>
+      <p>
+        <a href="https://github.com/WayneLai0127/better-line-releases">Better Line Notification on GitHub</a>, with
+        downloads and install steps in Chinese and English.
+      </p>
+      <p class="note">Not affiliated with LINE or LY Corporation. LINE is a trademark of LY Corporation.</p>
+    </div>
+  </section>
+</InnerPage>

@@ -1,16 +1,23 @@
 ---
-import Base from '../../../layouts/Base.astro'
+import Cap from '../../../components/Cap.astro'
+import InnerPage from '../../../components/InnerPage.astro'
 import Figure from '../../../components/Figure.astro'
 ---
 
-<Base title="AWS Dev Day 2023" lang="zh-Hant">
+<InnerPage title="AWS Dev Day 2023" lang="zh-Hant">
+  <Cap />
   <h1>AWS Dev Day 2023</h1>
 
-  <h3>日期地點</h3>
-  <p>10/20 @ 南港展覽館二館 10:00 - 16:00</p>
-
-  <h3>活動官方連結</h3>
-  <p><a href="https://aws.amazon.com/tw/events/devday-2023/">AWS Event link</a></p>
+  <div class="facts">
+    <div>
+      <h3>日期地點</h3>
+      <p>10/20 @ 南港展覽館二館 10:00 - 16:00</p>
+    </div>
+    <div>
+      <h3>活動官方連結</h3>
+      <p><a href="https://aws.amazon.com/tw/events/devday-2023/">AWS Event link</a></p>
+    </div>
+  </div>
 
   <h3>當日議程表</h3>
   <Figure src="aws-dev-day-2023/official-agenda-1.png" alt="上午議程表" size="half" />
@@ -37,8 +44,8 @@ import Figure from '../../../components/Figure.astro'
   </p>
 
   <h3 lang="en">Notes</h3>
-  <ul>
+  <ul class="notes">
     <li><a href="/events/aws-dev-day-2023/keynote-1">Keynote #1 在 AWS 上改善開發者體驗，深入探討產業最佳實踐</a></li>
     <li><a href="/events/aws-dev-day-2023/keynote-2">Keynote #2 用生成式 AI 翻轉數位體驗：影片搜尋和內容審查</a></li>
   </ul>
-</Base>
+</InnerPage>

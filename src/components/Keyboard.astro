@@ -1,0 +1,185 @@
+---
+import { currentPath, keyFor, rows } from './keys'
+
+const path = currentPath(Astro.url)
+const lifted = keyFor(path)
+---
+
+<nav class="desk" aria-label="All pages">
+  <div class="board">
+    <div class="case">
+      {
+        rows.map((row) => (
+          <div class="row">
+            {row.map((key) => {
+              const Tag = key.href && key.href !== path ? 'a' : 'span'
+              return (
+                <Tag
+                  class:list={['key', { wide: key.wide, word: key.legend.length > 1, lit: key.href, hole: key.legend === lifted.legend }]}
+                  style={key.width && `--w: ${key.width}`}
+                  data-legend={key.legend}
+                  href={Tag === 'a' ? key.href : undefined}
+                  aria-hidden={Tag === 'a' ? undefined : 'true'}
+                >
+                  {Tag === 'a' && <span>{key.name}</span>}
+                </Tag>
+              )
+            })}
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</nav>
+
+<style>
+  .desk {
+    display: flex;
+    flex: 1;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 13rem 1.25rem 4rem;
+    background: linear-gradient(180deg, transparent, #a9b5a1 11rem, #81977f 26rem);
+    overflow: hidden;
+  }
+  .board {
+    width: min(100%, 76rem);
+    container-type: inline-size;
+  }
+  .case {
+    --edge: 1.1cqw;
+    --u: calc((100cqw - 2 * var(--edge)) / 16);
+    --gap: 0.45cqw;
+    display: grid;
+    gap: var(--gap);
+    padding: calc(var(--edge) + var(--gap) / 2);
+    border-radius: calc(2.05cqw * var(--squircle));
+    corner-shape: squircle;
+    background: #dcd8cd;
+    box-shadow:
+      inset 0 0 0 0.75cqw #faf8f3,
+      0 0.5cqw 0 #d2cec2,
+      2.2cqw 2.6cqw 3.4cqw -0.6cqw rgb(28 48 38 / 0.5);
+  }
+  .row {
+    display: flex;
+    justify-content: center;
+    gap: var(--gap);
+  }
+  .key {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: calc(var(--w, 1) * var(--u) - var(--gap));
+    height: calc(var(--u) - var(--gap));
+    padding: 0.55cqw 0.6cqw;
+    border-radius: calc(0.75cqw * var(--squircle));
+    corner-shape: squircle;
+    background: linear-gradient(160deg, #fff, #f7f5ef);
+    box-shadow: 0 0.28cqw 0 #c4c0b4;
+    color: #141414;
+    font: 700 0.95cqw/1.1 var(--sans);
+    text-decoration: none;
+  }
+  .key::before {
+    content: attr(data-legend);
+    font-size: 1.7cqw;
+    line-height: 1;
+  }
+  .word::before {
+    font-size: 0.95cqw;
+  }
+  .lit {
+    z-index: 0;
+    box-shadow:
+      0 0.28cqw 0 #c4c0b4,
+      0 0 0.9cqw 0.35cqw #ffb054;
+    transition: transform 0.12s, box-shadow 0.12s;
+  }
+  .lit:hover,
+  .lit:active {
+    background: #fff;
+    transform: translateY(0.22cqw);
+    box-shadow:
+      0 0.06cqw 0 #c4c0b4,
+      0 0 1.3cqw 0.6cqw #ffa53d;
+  }
+  .key:focus-visible {
+    z-index: 2;
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+  }
+  .key:focus {
+    view-transition-name: cap;
+  }
+  .hole,
+  .hole:hover {
+    background: radial-gradient(closest-side, #fff3dc, #ffc67d 55%, #f7a13f);
+    box-shadow: 0 0 1.6cqw 0.5cqw #ffb054;
+    transform: none;
+  }
+  .hole::before {
+    content: none;
+  }
+  .hole span {
+    opacity: 0;
+  }
+
+  @container (max-width: 60rem) {
+    .key span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+  @media (max-width: 44rem) {
+    .desk {
+      padding-inline: 0.75rem;
+      padding-bottom: 2.5rem;
+    }
+    .case {
+      --edge: 2.4cqw;
+      --u: calc((100cqw - 2 * var(--edge)) / 10);
+      --gap: 1.1cqw;
+      border-radius: calc(4.65cqw * var(--squircle));
+      box-shadow:
+        inset 0 0 0 1.6cqw #faf8f3,
+        0 1cqw 0 #d2cec2,
+        3cqw 4cqw 6cqw -1cqw rgb(28 48 38 / 0.5);
+    }
+    .wide {
+      display: none;
+    }
+    .row:first-child .key {
+      width: calc((100cqw - 2 * var(--edge)) / 11 - var(--gap));
+    }
+    .key {
+      align-items: center;
+      justify-content: center;
+      height: calc(var(--u) * 1.2);
+      padding: 0;
+      border-radius: calc(1.7cqw * var(--squircle));
+      box-shadow: 0 0.8cqw 0 #c4c0b4;
+    }
+    .key::before {
+      font-size: 4.4cqw;
+    }
+    .word::before {
+      font-size: 3cqw;
+    }
+    .lit {
+      box-shadow:
+        0 0.8cqw 0 #c4c0b4,
+        0 0 2cqw 0.9cqw #ffb054;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lit {
+      transition: none;
+    }
+  }
+</style>

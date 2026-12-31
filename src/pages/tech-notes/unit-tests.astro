@@ -1,5 +1,6 @@
 ---
-import Base from '../../layouts/Base.astro'
+import Cap from '../../components/Cap.astro'
+import InnerPage from '../../components/InnerPage.astro'
 import CodeBlock from '../../components/CodeBlock.astro'
 import Figure from '../../components/Figure.astro'
 import proxyquire_usage_ts from '../../snippets/proxyquire-usage.ts.txt?raw'
@@ -7,7 +8,8 @@ import order_model_ts from '../../snippets/order-model.ts.txt?raw'
 import order_model_test_ts from '../../snippets/order-model.test.ts.txt?raw'
 ---
 
-<Base title="Unit Testing Demystified: Best Practices with Mocha, Sinon, and Proxyquire">
+<InnerPage title="Unit Testing Demystified: Best Practices with Mocha, Sinon, and Proxyquire">
+  <Cap />
   <h1>Unit Testing Demystified: Best Practices with Mocha, Sinon, and Proxyquire</h1>
   <h2 id="keywords">Keywords</h2>
   <p>
@@ -15,37 +17,41 @@ import order_model_test_ts from '../../snippets/order-model.test.ts.txt?raw'
     <code>proxyquire</code>, <code>chai</code>, <code>expect</code>, <code>mocha</code>, <code>jest</code>,
     <code>js</code>, <code>ts</code>
   </p>
-  <h2 id="table-of-contents">Table of Contents</h2>
-  <ul>
-    <li><a href="#preface">Preface</a></li>
-    <li>
-      <a href="#hierarchy-of-tests">Hierarchy of Tests</a>
+  <div class="contents">
+    <div>
+      <h2 id="table-of-contents">Table of Contents</h2>
       <ul>
-        <li><a href="#acceptance-tests">Acceptance Tests</a></li>
-        <li><a href="#integration-tests">Integration Tests</a></li>
-        <li><a href="#unit-tests">Unit Tests</a></li>
+        <li><a href="#preface">Preface</a></li>
+        <li>
+          <a href="#hierarchy-of-tests">Hierarchy of Tests</a>
+          <ul>
+            <li><a href="#acceptance-tests">Acceptance Tests</a></li>
+            <li><a href="#integration-tests">Integration Tests</a></li>
+            <li><a href="#unit-tests">Unit Tests</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#types-of-test-doubles">Types of Test Doubles</a>
+          <ul>
+            <li><a href="#introduction">Introduction</a></li>
+            <li><a href="#1-stub">1. Stub</a></li>
+            <li><a href="#2-spy">2. Spy</a></li>
+            <li><a href="#3-mock">3. Mock</a></li>
+            <li><a href="#tldr">TL;DR</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#proxyquire">Proxyquire</a>
+          <ul>
+            <li><a href="#purpose">Purpose</a></li>
+            <li><a href="#usage">Usage</a></li>
+          </ul>
+        </li>
+        <li><a href="#conclusion">Conclusion</a></li>
+        <li><a href="#reference">Reference</a></li>
       </ul>
-    </li>
-    <li>
-      <a href="#types-of-test-doubles">Types of Test Doubles</a>
-      <ul>
-        <li><a href="#introduction">Introduction</a></li>
-        <li><a href="#1-stub">1. Stub</a></li>
-        <li><a href="#2-spy">2. Spy</a></li>
-        <li><a href="#3-mock">3. Mock</a></li>
-        <li><a href="#tldr">TL;DR</a></li>
-      </ul>
-    </li>
-    <li>
-      <a href="#proxyquire">Proxyquire</a>
-      <ul>
-        <li><a href="#purpose">Purpose</a></li>
-        <li><a href="#usage">Usage</a></li>
-      </ul>
-    </li>
-    <li><a href="#conclusion">Conclusion</a></li>
-    <li><a href="#reference">Reference</a></li>
-  </ul>
+    </div>
+  </div>
   <h2 id="preface">Preface</h2>
   <blockquote>
     <p>
@@ -356,4 +362,46 @@ import order_model_test_ts from '../../snippets/order-model.test.ts.txt?raw'
       >
     </li>
   </ul>
-</Base>
+</InnerPage>
+
+<style>
+  .contents ul {
+    list-style: none;
+    padding-left: 0;
+  }
+  .contents ul ul {
+    padding-left: 1.25rem;
+  }
+
+  /* With room beside the text, the contents stay in view */
+  @media (min-width: 78rem) {
+    .contents {
+      position: absolute;
+      top: 4.5rem;
+      bottom: 3rem;
+      left: calc(50% - 38rem);
+      width: 13rem;
+      font-size: 0.9375rem;
+      line-height: 1.45;
+    }
+    .contents > div {
+      position: sticky;
+      top: 2rem;
+    }
+    .contents ~ :global(figure.full) {
+      width: auto;
+      margin-inline: 0;
+      transform: none;
+    }
+    .contents h2 {
+      margin: 0 0 1rem;
+      font-size: 1rem;
+    }
+    .contents a {
+      text-decoration-color: transparent;
+    }
+    .contents a:is(:hover, :focus-visible) {
+      text-decoration-color: var(--desk);
+    }
+  }
+</style>

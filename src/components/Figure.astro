@@ -8,16 +8,88 @@ interface Props {
   alt: string
   caption?: string
   size?: 'full' | 'half'
+  /** Lay the picture on a piece of the desk, in a frame that suits it */
+  stage?: 'window' | 'night' | 'shadowed' | 'menu' | 'phone' | 'popup'
+  /** The first picture of a page: load it at once */
+  lead?: boolean
 }
-const { src, alt, caption, size = 'full' } = Astro.props
+const { src, alt, caption, size = 'full', stage, lead = false } = Astro.props
 
 const images = import.meta.glob<{ default: ImageMetadata }>('/src/assets/**/*.{png,jpg}', { eager: true })
 const image = images[`/src/assets/${src}`]?.default
 if (!image) throw new Error(`Figure: no image at src/assets/${src}`)
 const width = Math.min(image.width, size === 'half' ? 900 : 1600)
+const large = (stage === 'window' || stage === 'night' || stage === 'shadowed') && {
+  widths: [800, 1200, 1600, 2400].filter((w) => w < image.width).concat(Math.min(image.width, 2400)),
+  sizes: '(max-width: 80rem) 92vw, 70rem'
+}
 ---
 
 <figure class={size}>
-  <Image src={image} alt={alt} width={width} />
+  {
+    stage ? (
+      <div class={`stage ${stage}`}>
+        <Image src={image} alt={alt} width={width} {...large} priority={lead} />
+      </div>
+    ) : (
+      <Image src={image} alt={alt} width={width} priority={lead} />
+    )
+  }
   {(caption || Astro.slots.has('default')) && <figcaption>{caption}<slot /></figcaption>}
 </figure>
+
+<style>
+  .window,
+  .night {
+    padding: clamp(0.75rem, 4vw, 3.5rem);
+  }
+  /* The picture brings its own margin and shadow */
+  .shadowed {
+    padding: clamp(0px, 1vw, 1rem);
+  }
+  .night {
+    background: linear-gradient(155deg, #3c4a44, #232d2a 50%, #171e1d);
+  }
+
+  /* The app's popover, cut out of its grey background and hung from a menu bar */
+  .menu {
+    position: relative;
+    padding: 2.5rem 1.5rem 3rem;
+  }
+  .menu::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2rem;
+    background:
+      radial-gradient(circle at 50% 50%, #35b25a 0.3125rem, transparent 0.36rem),
+      rgb(255 255 255 / 0.55);
+  }
+  .menu img {
+    width: min(100%, 25rem);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 1100'%3E%3Cpath d='M68 23H290C303 23 309 2 320 2S337 23 350 23H572C604 23 619 38 619 70V1032C619 1064 604 1079 572 1079H68C36 1079 21 1064 21 1032V70C21 38 36 23 68 23Z'/%3E%3C/svg%3E")
+      center / 100% 100%;
+  }
+
+  .phone {
+    padding: clamp(2rem, 5vw, 3.5rem) 1.5rem 0;
+  }
+  figure .phone img {
+    width: min(100%, 25rem);
+    border: 0.625rem solid #111413;
+    border-bottom: 0;
+    border-radius: calc(36px * var(--squircle)) calc(36px * var(--squircle)) 0 0;
+    box-shadow: 1.5rem 1rem 3rem -0.5rem rgb(20 36 28 / 0.55);
+  }
+
+  .popup {
+    padding: clamp(1.5rem, 5vw, 4rem) 1.5rem;
+  }
+  figure .popup img {
+    width: min(100%, 22.5rem);
+    border-radius: var(--round-card);
+    box-shadow:
+      0 0 0 1px rgb(20 36 28 / 0.12),
+      1.25rem 1.5rem 3rem -0.75rem rgb(20 36 28 / 0.6);
+  }
+</style>

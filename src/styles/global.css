@@ -9,7 +9,15 @@
   --lit: #ffe2b8;
   --sans: 'Helvetica Neue', Helvetica, Arial, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
   --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* Apple's continuous corners. A squircle needs a larger radius to look as round as a circle. */
+  --squircle: 1;
+  --round-panel: calc(22px * var(--squircle));
+  --round-card: calc(12px * var(--squircle));
+  --round-cap: calc(7px * var(--squircle));
+  --round-chip: calc(5px * var(--squircle));
 }
+@supports (corner-shape: squircle) { :root { --squircle: 1.5; } }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
@@ -21,7 +29,7 @@ a { color: inherit; text-decoration-color: var(--desk); text-decoration-thicknes
 a:hover { background: var(--lit); }
 :focus-visible { outline: 3px solid var(--desk); outline-offset: 2px; }
 .skip { position: absolute; left: -999px; }
-.skip:focus { left: 1rem; top: 1rem; background: var(--cap); padding: .5rem 1rem; }
+.skip:focus { left: 1rem; top: 1rem; background: var(--cap); padding: .5rem 1rem; border-radius: var(--round-cap); corner-shape: squircle; }
 
 .site-header, main { max-width: 46rem; margin: 0 auto; padding: 0 1.25rem; }
 .site-header { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; justify-content: space-between; padding-top: 1.5rem; }
@@ -39,14 +47,14 @@ blockquote { margin: 1.5rem 0; padding: .25rem 0 .25rem 1.25rem; border-left: 3p
 hr { border: 0; border-top: 1px solid var(--line); margin: 3rem 0; }
 
 figure { margin: 2rem 0; }
-figure img, figure video { display: block; max-width: 100%; height: auto; margin: 0 auto; border-radius: 6px; }
+figure img, figure video { display: block; max-width: 100%; height: auto; margin: 0 auto; border-radius: var(--round-card); corner-shape: squircle; }
 figure.half img { width: min(100%, 24rem); }
 figcaption { margin-top: .6rem; text-align: center; font-size: .9375rem; color: var(--soft); }
 .side-by-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; align-items: start; }
 .side-by-side figure { margin: 0; }
 
-code { font: .9em var(--mono); background: var(--cap); border: 1px solid var(--line); border-radius: 4px; padding: .1em .35em; }
-.code { margin: 1.5rem 0; background: var(--cap); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+code { font: .9em var(--mono); background: var(--cap); border: 1px solid var(--line); border-radius: var(--round-chip); corner-shape: squircle; padding: .1em .35em; }
+.code { margin: 1.5rem 0; background: var(--cap); border: 1px solid var(--line); border-radius: var(--round-card); corner-shape: squircle; overflow: hidden; }
 .code .file { margin: 0; padding: .5rem 1rem; border-bottom: 1px solid var(--line); font: .875rem var(--mono); color: var(--soft); }
 .code pre { margin: 0; padding: 1rem 0; overflow-x: auto; background: none !important; font-size: .875rem; line-height: 1.6; }
 .code pre code { display: block; width: max-content; min-width: 100%; border: 0; background: none; padding: 0; font-size: 1em; }
@@ -67,6 +75,6 @@ th, td { text-align: left; vertical-align: top; padding: .6rem .75rem; border-bo
 .cjk { list-style: cjk-ideographic; padding-left: 2.5em; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .visually-hidden + section > h2 { margin-top: 0; }
-.full { display: flex; flex-direction: column; min-height: 100svh; }
-.full .site-header { width: 100%; margin: 0; max-width: none; min-height: 4rem; padding-block: 1rem; }
-.full main { display: flex; flex: 1; width: 100%; max-width: none; padding: 0; }
+body.full { display: flex; flex-direction: column; min-height: 100svh; }
+body.full .site-header { width: 100%; margin: 0; max-width: none; min-height: 4rem; padding-block: 1rem; }
+body.full main { display: flex; flex: 1; width: 100%; max-width: none; padding: 0; }

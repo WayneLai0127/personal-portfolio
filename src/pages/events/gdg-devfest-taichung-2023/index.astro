@@ -1,23 +1,31 @@
 ---
-import Base from '../../../layouts/Base.astro'
+import Cap from '../../../components/Cap.astro'
+import InnerPage from '../../../components/InnerPage.astro'
 import Figure from '../../../components/Figure.astro'
 ---
 
-<Base title="Google Devfest 2023" lang="zh-Hant">
+<InnerPage title="Google Devfest 2023" lang="zh-Hant">
+  <Cap />
   <h1>Google Devfest 2023</h1>
 
-  <h3>日期地點</h3>
-  <p>12/09 @ 逢甲大學學思樓 09:30 - 16:30</p>
-
-  <h3>活動官方連結</h3>
-  <p>
-    <a href="https://gdg.community.dev/events/details/google-gdg-taichung-presents-devfest-taichung-2023/"
-      >Devfest Taichung 2023</a
-    >
-  </p>
-
-  <h3>GDG 官方社群</h3>
-  <p><a href="https://www.facebook.com/GDG.Taichung/">GDG Taichung Facebook link</a></p>
+  <div class="facts">
+    <div>
+      <h3>日期地點</h3>
+      <p>12/09 @ 逢甲大學學思樓 09:30 - 16:30</p>
+    </div>
+    <div>
+      <h3>活動官方連結</h3>
+      <p>
+        <a href="https://gdg.community.dev/events/details/google-gdg-taichung-presents-devfest-taichung-2023/"
+          >Devfest Taichung 2023</a
+        >
+      </p>
+    </div>
+    <div>
+      <h3>GDG 官方社群</h3>
+      <p><a href="https://www.facebook.com/GDG.Taichung/">GDG Taichung Facebook link</a></p>
+    </div>
+  </div>
 
   <h3>當日議程表</h3>
   <Figure
@@ -44,7 +52,7 @@ import Figure from '../../../components/Figure.astro'
   />
 
   <h3 lang="en">Notes</h3>
-  <ul>
+  <ul class="notes">
     <li><a href="/events/gdg-devfest-taichung-2023/workshop-1" lang="en">Serverless API - Powered w/ GCP</a></li>
   </ul>
-</Base>
+</InnerPage>

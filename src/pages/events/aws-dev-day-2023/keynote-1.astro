@@ -1,9 +1,11 @@
 ---
-import Base from '../../../layouts/Base.astro'
+import Cap from '../../../components/Cap.astro'
+import InnerPage from '../../../components/InnerPage.astro'
 import Figure from '../../../components/Figure.astro'
 ---
 
-<Base title="Opening Keynote #1: 在 AWS 上改善開發者體驗，深入探討產業最佳實踐" lang="zh-Hant">
+<InnerPage title="Opening Keynote #1: 在 AWS 上改善開發者體驗，深入探討產業最佳實踐" lang="zh-Hant">
+  <Cap />
   <h1>Opening Keynote #1: 在 AWS 上改善開發者體驗，深入探討產業最佳實踐</h1>
 
   <h2>Outline</h2>
@@ -34,4 +36,4 @@ import Figure from '../../../components/Figure.astro'
     <Figure src="aws-dev-day-2023/cicd-pipeline.png" alt="CICD 流程" />
     <Figure src="aws-dev-day-2023/doc-as-code.png" alt="Docs as Code" />
   </div>
-</Base>
+</InnerPage>

@@ -1,8 +1,10 @@
 ---
-import Base from '../layouts/Base.astro'
+import Cap from '../components/Cap.astro'
+import InnerPage from '../components/InnerPage.astro'
 ---
 
-<Base title="Page not found">
+<InnerPage title="Page not found">
+  <Cap />
   <h1>Page not found</h1>
   <p><a href="/#pages">See all pages</a></p>
-</Base>
+</InnerPage>
