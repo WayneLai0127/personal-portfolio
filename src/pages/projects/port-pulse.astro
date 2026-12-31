@@ -11,37 +11,72 @@ import port_pulse_icon_after_swift from '../../snippets/port-pulse-icon-after.sw
   <h1>Port Pulse</h1>
   <h2 id="overview">Overview</h2>
   <p>
-    Port Pulse is a macOS menu bar app built with SwiftUI that monitors the status of a specified network port.
+    Port Pulse is a macOS menu bar app that shows whether something is listening on a port, what it is, and how
+    long it has been running.
   </p>
-  <p>This project gave me a chance to practice Swift and XCode developing.</p>
+  <p>
+    Local servers are easy to start and easy to forget, and a forgotten one keeps draining the battery. Port
+    Pulse shows them, and stops the ones you no longer need.
+  </p>
+  <p>
+    I wrote the first version in November 2023 and rebuilt the app in December 2026. My notes from 2023 are
+    <a href="#first-version">further down this page</a>.
+  </p>
   <h3 id="project-highlights">Project Highlights</h3>
   <ul>
-    <li><strong>Real-time Monitoring:</strong> Constantly checks the status of the specified port.</li>
     <li>
-      <strong>User Interaction:</strong> Easily check and manage the port status through the macOS menu bar or
-      the application window.
+      <strong>Watches one port:</strong> The menu bar icon shows whether something listens on it, nothing does, or
+      it could not be checked.
     </li>
-    <li><strong>Customizable:</strong> Adjust the target port and monitoring interval to suit your needs.</li>
+    <li><strong>Shows who uses it:</strong> The process, its folder, and how long it has been up.</li>
+    <li>
+      <strong>Stops it:</strong> Port Pulse asks first, and lets the process shut down cleanly. If it does not
+      stop, you can force it.
+    </li>
+    <li>
+      <strong>Lists the other ports in use:</strong> A server that has been up for 8 hours is marked in orange.
+      You can pin the ports you care about and hide the ones you don't.
+    </li>
+    <li><strong>Opens at login:</strong> Only if you want it to.</li>
   </ul>
+  <p>
+    Port Pulse asks macOS who is listening. It never connects to your servers. It sees only your own processes,
+    and only TCP ports.
+  </p>
   <h2 id="project-details">Project Details</h2>
   <h3 id="technologies-used">Technologies Used</h3>
   <ul>
-    <li>SwiftUI</li>
-    <li>Network Framework</li>
-    <li>Swift programming language</li>
+    <li>Swift</li>
+    <li>SwiftUI for the menu, and AppKit for the menu bar item and its popover</li>
+    <li>libproc, a macOS library, to read which processes listen on which ports</li>
+    <li>XCTest and GitHub Actions for tests and release builds</li>
   </ul>
+  <p>It needs macOS 14 or later.</p>
   <h3 id="github-repository">GitHub Repository</h3>
   <p><a href="https://github.com/WayneLai0127/port-pulse">Port Pulse GitHub Repository</a></p>
   <h3 id="screenshots">Screenshots</h3>
+  <Figure
+    src="port-pulse/menu.png"
+    alt="The Port Pulse menu: port 38200 is running, with its process and a Stop button, and a list of other ports in use"
+    caption="Port Pulse in December 2026, with demo servers."
+    size="half"
+  />
+  <h2 id="first-version">First Version (November 2023)</h2>
+  <p>
+    The rest of this page is about the first version. It checked one port by connecting to it, and showed the
+    result in the menu bar.
+  </p>
+  <p>This project gave me a chance to practice Swift and XCode developing.</p>
+  <p>It was built with SwiftUI and Apple's Network framework.</p>
   <Figure src="port-pulse/demo-menu-bar.png" alt="Menu Bar" caption="Caption: Port Pulse in the macOS menu bar. (version 0)" />
   <Figure src="port-pulse/demo-menu-window.png" alt="Application Window" caption="Caption: Port Pulse application window. (version 0)" />
-  <h2 id="my-role">My Role</h2>
+  <h3 id="my-role">My Role</h3>
   <p>
     I conceptualized, designed, and implemented Port Pulse from the ground up. This project allowed me to deepen
     my understanding of Swift development, networking in macOS applications, and creating an intuitive user
     interface.
   </p>
-  <h2 id="learning-points">Learning Points</h2>
+  <h3 id="learning-points">Learning Points</h3>
   <ul>
     <li><strong>SwiftUI:</strong> Explored and applied SwiftUI for building the user interface.</li>
     <li>
@@ -52,7 +87,6 @@ import port_pulse_icon_after_swift from '../../snippets/port-pulse-icon-after.sw
       and application window.
     </li>
   </ul>
-  <h2 id="challenges-and-solutions">Challenges and Solutions</h2>
   <h3 id="challenge-toggle-not-reflecting-real-state-of-boolean">Challenge: Toggle not reflecting real state of boolean</h3>
   <p>
     Whenever the toggle is being clicked, the value of <code>monitor.showPortNumber</code> changes, but whenever
@@ -68,7 +102,12 @@ import port_pulse_icon_after_swift from '../../snippets/port-pulse-icon-after.sw
   </figure>
   <CodeBlock code={port_pulse_toggle_swift} lang="swift" mark={[12]} />
   <p class="note">caption: source code of problematic toggle</p>
-  <h4 id="solution-still-working-on-it-">Solution: Still working on it... 😥</h4>
+  <h4 id="solution-still-working-on-it-">Solution in 2023: Still working on it... 😥</h4>
+  <p>
+    <strong>Update, December 2026:</strong> The rebuilt app no longer has this code. The menu is now an AppKit
+    popover, and the checkbox reads its value from the saved settings. A test checks that the checkbox changes
+    when the setting changes while the menu is open.
+  </p>
   <h3 id="challenge-icon-not-changing-according-to-variable">Challenge: Icon not changing according to variable</h3>
   <p>
     In the project description, one would notice that I planned on showing the port status real-time on the Mac
@@ -98,9 +137,13 @@ import port_pulse_icon_after_swift from '../../snippets/port-pulse-icon-after.sw
     I implemented a stateful design that allowed seamless updates to the UI based on the connection state. This
     approach enhanced user experience and provided clear feedback on the port status.
   </p>
-  <h2 id="roadmap--future-enhancements">Roadmap / Future Enhancements</h2>
   <p>
-    All planning related details &amp; bugs already found is being documented by
-    <a href="https://zip-url.vercel.app/port-pulse-roadmap">this notion page</a>
+    <strong>Update, December 2026:</strong> The app no longer opens connections. The old checks never closed
+    theirs, which made the icon flicker and used extra power. Port Pulse now asks macOS which ports have a listener.
+  </p>
+  <h3 id="roadmap--future-enhancements">Roadmap / Future Enhancements</h3>
+  <p>
+    The plans and known bugs of the first version are on
+    <a href="https://zip-url.vercel.app/port-pulse-roadmap">this notion page</a>.
   </p>
 </Base>

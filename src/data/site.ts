@@ -41,6 +41,11 @@ export const pages: Page[] = [
     ]
   },
   { title: 'Port Pulse', href: '/projects/port-pulse' },
+  { title: 'Chat+ for Synology', href: '/projects/chat-plus-for-synology' },
+  { title: 'Better Line Notification', href: '/projects/better-line-notification' },
+  { title: 'Quick History Viewer', href: '/projects/quick-history-viewer' },
+  { title: 'zenrc', href: '/projects/zenrc' },
+  { title: 'insta-map', href: '/projects/insta-map' },
   {
     title: 'Unit Testing Demystified: Best Practices with Mocha, Sinon, and Proxyquire',
     href: '/tech-notes/unit-tests'

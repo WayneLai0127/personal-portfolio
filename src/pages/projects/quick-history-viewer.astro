@@ -1,0 +1,37 @@
+---
+import Base from '../../layouts/Base.astro'
+import Figure from '../../components/Figure.astro'
+---
+
+<Base title="Quick History Viewer">
+  <h1>Quick History Viewer</h1>
+  <h2 id="overview">Overview</h2>
+  <p>
+    Quick History Viewer is a Chrome extension. It shows the pages you visited on the current site in a small
+    popup. Click a page to open it again in a new tab.
+  </p>
+  <p>I wrote the first version in October 2023. Version 2.0.0 followed in December 2026.</p>
+  <Figure
+    src="quick-history-viewer/popup.png"
+    alt="The popup on a shop site, listing visited pages with their titles, times and number of visits"
+    caption="The popup on a made-up shop site."
+  />
+  <h2 id="what-it-does">What It Does</h2>
+  <ul>
+    <li><strong>Opens with a shortcut:</strong> Alt+1, or Option+1 on a Mac.</li>
+    <li><strong>Lists 20 pages:</strong> The latest or the most visited, from this site or from all sites.</li>
+    <li><strong>Searches:</strong> Type part of a title or address.</li>
+    <li><strong>Works from the keyboard:</strong> Arrow keys move through the list, and Enter opens a page.</li>
+    <li><strong>Exports:</strong> Saves the listed pages as CSV or JSON.</li>
+  </ul>
+  <p>The extension only reads the history. It sends nothing over the network.</p>
+  <h2 id="built-with">Built With</h2>
+  <p>
+    Plain HTML, CSS and JavaScript, with no build step. The tests run in Node.js and Google Chrome.
+  </p>
+  <h2 id="github-repository">GitHub Repository</h2>
+  <p>
+    <a href="https://github.com/WayneLai0127/quick-history-viewer">Quick History Viewer on GitHub</a>, with
+    install steps. It is not in the Chrome Web Store.
+  </p>
+</Base>

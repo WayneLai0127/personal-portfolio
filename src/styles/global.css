@@ -63,11 +63,5 @@ th, td { text-align: left; vertical-align: top; padding: .6rem .75rem; border-bo
 .timeline li { padding: 1rem 0; border-top: 1px solid var(--line); }
 .timeline h3, .timeline p { margin: 0; }
 .time { color: var(--soft); font-variant-numeric: tabular-nums; }
-.skills { margin: 0; }
-.skills > div { position: relative; display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; padding: 1rem 0 1rem 12rem; border-top: 1px solid var(--line); }
-.skills dt { position: absolute; left: 0; font-weight: 700; }
-.skills dd { margin: 0; display: flex; align-items: center; gap: .5rem; }
-.skills img { width: 30px; height: 30px; }
-@media (max-width: 40rem) { .skills > div { padding-left: 0; } .skills dt { position: static; flex-basis: 100%; } }
 .pages li { margin: .4rem 0; }
 .cjk { list-style: cjk-ideographic; padding-left: 2.5em; }
