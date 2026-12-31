@@ -1,0 +1,72 @@
+---
+import { getImage } from 'astro:assets'
+import Base from '../../layouts/Base.astro'
+import EventList from '../../components/EventList.astro'
+import { days, emptySlots, events } from '../../data/events'
+
+const badges = await Promise.all(
+  events.map(async ({ photo, ...event }) => ({
+    ...event,
+    when: days(event),
+    whenShort: days(event, 'short'),
+    ...(photo && { photo: (await getImage({ src: photo, width: 640 })).src })
+  }))
+)
+const slots = Array.from({ length: emptySlots }, () => ({ empty: true }))
+---
+
+<Base
+  title="Conference badges: AWS Summit, CYBERSEC, DevDays and DevFest"
+  description="My badges from AWS Summit Taipei, CYBERSEC, DevDays Asia, AWS Dev Day and GDG DevFest Taichung, 2023 to 2026, with links to my notes from two of them, in Chinese."
+  full
+>
+  <h1 class="visually-hidden">Conference badges</h1>
+  <div id="badges" data-badges={JSON.stringify([...badges, ...slots])}></div>
+  <div id="list"><EventList photos /></div>
+</Base>
+
+<style>
+  #badges {
+    position: relative;
+    flex: 1;
+    min-height: 34rem;
+  }
+  /* The list replaces the badges in simple view and without JavaScript. */
+  #list,
+  :global(.simple) #badges {
+    display: none;
+  }
+  :global(.simple) #list {
+    display: block;
+  }
+  :global(.simple) h1 {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0 0 2.5rem;
+    clip-path: none;
+    white-space: normal;
+  }
+  @media (scripting: none) {
+    #badges {
+      display: none;
+    }
+    #list {
+      display: block;
+      padding: 1.25rem;
+    }
+  }
+</style>
+
+<script>
+  import { init } from '../../scripts/event-badges.js'
+
+  if (!document.documentElement.classList.contains('simple')) {
+    const container = document.getElementById('badges')!
+    init(container, JSON.parse(container.dataset.badges!))
+
+    addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !e.defaultPrevented) location.assign('/')
+    })
+  }
+</script>

@@ -1,0 +1,28 @@
+---
+import { Code } from 'astro:components'
+import type { ComponentProps } from 'astro/types'
+
+interface Props {
+  code: string
+  lang: ComponentProps<typeof Code>['lang']
+  file?: string
+  /** Line numbers to highlight */
+  mark?: number[]
+  numbers?: boolean
+}
+const { code, lang, file, mark = [], numbers = false } = Astro.props
+const marker = {
+  pre(node: any) {
+    node.properties.role = 'group'
+    node.properties['aria-label'] = file ? `Code: ${file}` : 'Code'
+  },
+  line(node: any, line: number) {
+    if (mark.includes(line)) this.addClassToHast(node, 'marked')
+  }
+} as NonNullable<ComponentProps<typeof Code>['transformers']>[number]
+---
+
+<div class:list={['code', { numbers }]}>
+  {file && <p class="file">{file}</p>}
+  <Code code={code.trimEnd()} lang={lang} themes={{ light: 'github-light-high-contrast', dark: 'github-dark-high-contrast' }} transformers={[marker]} />
+</div>

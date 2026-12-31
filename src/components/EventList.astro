@@ -1,0 +1,72 @@
+---
+import { Image } from 'astro:assets'
+import { days, events } from '../data/events'
+import { pages } from '../data/site'
+
+interface Props {
+  photos?: boolean
+}
+const { photos = false } = Astro.props
+const titles = new Map(pages.flatMap((page) => [page, ...(page.children ?? [])]).map(({ href, title }) => [href, title]))
+const Title = photos ? 'h2' : 'h3'
+const list = events.map(({ notes = [], ...event }) => ({ ...event, when: days(event), main: notes[0], more: notes.slice(1) }))
+---
+
+<ul class="events" role="list">
+  {
+    list.map(({ name, date, when, place, city, photo, main, more }) => (
+      <li>
+        {photos && photo && <Image src={photo} alt={`${name} badge`} width={640} />}
+        <div>
+          <Title>{main ? <a href={main.href}>{titles.get(main.href) ?? name}</a> : name}</Title>
+          <p><time datetime={date}>{when}</time>, <span lang="zh-Hant">{place}</span>, {city}</p>
+          {more.length > 0 && (
+            <ul>
+              {more.map(({ label, href }) => <li><a href={href}>{titles.get(href) ?? label}</a></li>)}
+            </ul>
+          )}
+        </div>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .events > li + li {
+    margin-top: 1.75rem;
+  }
+  .events > li:has(img) {
+    display: grid;
+    grid-template-columns: clamp(6rem, 30vw, 11rem) minmax(0, 1fr);
+    gap: 1.5rem clamp(1.25rem, 4vw, 2.5rem);
+    align-items: start;
+  }
+  .events > li:has(img) + li {
+    margin-top: 3rem;
+  }
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--round-card);
+    corner-shape: squircle;
+    box-shadow: 0 0 0 1px rgb(70 52 22 / 0.16);
+  }
+  h2,
+  h3 {
+    margin: 0 0 0.25rem;
+    font-size: 1.25rem;
+  }
+  p {
+    margin: 0 0 0.5rem;
+  }
+  li li a {
+    display: inline-block;
+    padding-block: 0.15rem;
+  }
+</style>

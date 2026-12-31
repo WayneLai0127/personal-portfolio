@@ -1,0 +1,95 @@
+---
+import Cap from '../components/Cap.astro'
+import InnerPage from '../components/InnerPage.astro'
+import Figure from '../components/Figure.astro'
+---
+
+<InnerPage
+  title="兼具建構性與可預測性之雙影像可逆式藏密演算法"
+  description="大學專題報告：結合影像生成與可逆式藏密，把秘密訊息藏進兩張影像。內容包含系統流程圖、兩階段藏密法，以及藏密量與 RS 偽裝偵測的實驗結果。"
+  lang="zh-Hant"
+>
+  <Cap />
+  <h1>兼具建構性與可預測性之雙影像可逆式藏密演算法</h1>
+
+  <h2 lang="en">Keywords</h2>
+  <p>
+    <code>深度學習</code>、<code>影像生成</code>、<code>可逆藏密學</code>、<code>可預測性</code>、<code>雙偽裝影像</code>
+  </p>
+
+  <h2 lang="en">Download</h2>
+  <p><a href="https://zip-url.vercel.app/project-cs">下載完整報告（Google Drive）</a></p>
+
+  <h2>專題報告</h2>
+
+  <h3>專題簡介</h3>
+  <p>本專題希望提出一個具備高藏量、高彈性、建構性與可預測性的雙影像可逆式藏密演算法。</p>
+  <p>使用了以下技術</p>
+  <ul>
+    <li>
+      兩階段藏密、彈性的進制達成高藏密量
+      <ul>
+        <li>嵌入 7 進制秘密訊息時，嵌入率為每像素 3.48 位元 (bpp)</li>
+      </ul>
+    </li>
+    <li>機器學習影像分群提高彈性</li>
+    <li>深度學習影像生成演算法來達到建構性*</li>
+    <li>數學推導出期望變動量公式進而得到預期藏密量</li>
+  </ul>
+
+  <h3>專題貢獻</h3>
+  <p>我們的演算法具備四項優勢</p>
+  <ol class="cjk">
+    <li>首創影像生成與可逆式影像藏密的結合</li>
+    <li>採用建構式影像提升對抗偽裝偵測的能力</li>
+    <li>高度彈性的藏密量，進制為 7 時，可以嵌入 130,400 英文字母</li>
+    <li>可預測的變動量</li>
+  </ol>
+
+  <h3>研究方法 - 系統流程圖</h3>
+  <Figure src="project-cs/system-diagram.png" alt="兩階段流程圖。第一階段：彩色影像經影像分割與 VQ-GAN，嵌入訊息後產生建構式偽裝影像。第二階段：建構式偽裝影像與參數經 K-means 分群和 PCDIRDH，產生兩張偽裝影像" />
+
+  <h3>研究方法 - 第一階段 single-base 藏密法</h3>
+  <Figure src="project-cs/algo-2.png" alt="以 3 進制、訊息 1 為例：像素 23.6 取 23，往上找到除以 3 餘 1 的 25；像素 23.4 取 24，往下找到 22" />
+
+  <h3>研究方法 - 第二階段雙影像可逆式藏密演算法</h3>
+  <Figure src="project-cs/algo-1.png" alt="像素 23 複製成兩份，以 5 進制嵌入訊息 [0, 3]，變成 23 和 20，之後可還原出像素 23 與訊息 [0, 3]" />
+
+  <h3>實驗結果</h3>
+
+  <h4>藏密量</h4>
+  <ul>
+    <li>我們的演算法相比 4 篇文獻論文: 可提供更高的藏密量</li>
+  </ul>
+  <Figure src="project-cs/result-1.png" alt="兩張折線圖，比較我們的方法與 4 篇文獻論文在 baboon 影像上的藏密量（bpp）與影像品質（PSNR）。紅框標出我們的方法延伸到更高藏密量的部分，最高約 2.1 bpp" />
+  <ul>
+    <li>我們的演算法在實際藏密前，便可精確預測出藏密量與產出影像之變動量</li>
+  </ul>
+  <Figure src="project-cs/result-2.png" alt="期望 MSE 的公式，以及 baboon 影像在六種進制組合下的預期與實際 MSE，誤差都在 0.1% 到 0.6% 之間" />
+
+  <h4>RS偽裝偵測</h4>
+  <ul>
+    <li>P value表示RS偽裝偵測判定該影像的預測嵌入量</li>
+    <li>p 值介於 -1 到 1。</li>
+    <li>p 值接近或小於 0：RS 偵測不認為它是偽裝影像。</li>
+    <li>p 值接近 1：RS 偵測判定影像經過完整藏密。</li>
+    <li>根據下表結果，我們的演算法在各參數組合下皆有能力抵抗RS偽裝偵測</li>
+  </ul>
+  <Figure src="project-cs/result-3.png" alt="baboon、barbara、lena 三張影像在四種進制參數下的 p 值，介於 -0.03 到 0.15，都接近 0" />
+
+  <h4>影像成果</h4>
+  <Figure src="project-cs/result-4-1.png" alt="影像成果的參數：7 進制、解析度 1024*672、嵌入量 299,335 個英文字、嵌入率 3.48 bpp、影像品質 PSNR 39.25" />
+  <Figure
+    src="project-cs/result-4-2.png"
+    alt="Norway 原圖、影像分割圖、建構式偽裝影像，以及兩張偽裝影像"
+  />
+
+  <h3>結論</h3>
+  <p>綜合以上報告，我們的演算法</p>
+  <ol class="cjk">
+    <li>利用兩階段藏密與可變進制達到相當高的藏密量</li>
+    <li>利用可變動的參數組合使演算法具備高彈性</li>
+    <li>利用建構性影像等方式躲避偽裝偵測，增加隱密性</li>
+    <li>在藏密前可計算出藏密量與影像期望變動量，省下尋找最佳參數的時間成本</li>
+  </ol>
+</InnerPage>

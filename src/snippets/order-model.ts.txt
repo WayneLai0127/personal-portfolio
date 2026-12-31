@@ -1,0 +1,18 @@
+import {
+  Order,
+  PostOrderItemRequestBody,
+  PaymentMethod,
+  OrderStatus,
+} from "../../api";
+import { db } from "../db/mysql";
+
+export const attachOrderItem = async (order: Order) => {
+  try {
+    const items = await db("order_item")
+      .select([])
+      .where({ orderId: order.id });
+    order.items = items;
+  } catch (err) {
+    throw err;
+  }
+};

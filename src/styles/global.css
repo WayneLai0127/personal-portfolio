@@ -1,0 +1,102 @@
+/* Reading styles for the plain HTML pages. The keyboard scene brings its own. */
+:root {
+  --paper: #f1f1ec;
+  --cap: #fff;
+  --ink: #171715;
+  --soft: #55564f;
+  --line: #cfd0c7;
+  --desk: #5d7a63;
+  --lit: #ffe2b8;
+  --sans: 'Helvetica Neue', Helvetica, Arial, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* Apple's continuous corners. A squircle needs a larger radius to look as round as a circle. */
+  --squircle: 1;
+  --round-panel: calc(22px * var(--squircle));
+  --round-card: calc(12px * var(--squircle));
+  --round-cap: calc(7px * var(--squircle));
+  --round-chip: calc(5px * var(--squircle));
+}
+/* Home: the same desk in the evening. The 3D keyboard has its own version in keyboard.css */
+.at-home:not(.kb) {
+  --paper: #1b2621;
+  --cap: #2a3831;
+  --ink: #f8ecd8;
+  --soft: #cfc3ad;
+  --line: #45564c;
+  --desk: #8db093;
+  --lit: #5d4722;
+  color-scheme: dark;
+}
+@supports (corner-shape: squircle) { :root { --squircle: 1.5; } }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 1.0625rem/1.7 var(--sans); overflow-wrap: break-word;
+}
+a { color: inherit; text-decoration-color: var(--desk); text-decoration-thickness: 2px; text-underline-offset: .2em; }
+a:hover { background: var(--lit); }
+:focus-visible { outline: 3px solid var(--desk); outline-offset: 2px; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 1rem; top: 1rem; background: var(--cap); padding: .5rem 1rem; border-radius: var(--round-cap); corner-shape: squircle; }
+
+.site-header, main { max-width: 46rem; margin: 0 auto; padding: 0 1.25rem; }
+.site-header { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; justify-content: space-between; padding-top: 1.5rem; }
+.site-header nav { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
+.site-name { font-weight: 700; text-decoration: none; }
+main { padding-top: 3rem; padding-bottom: 6rem; }
+
+h1, h2, h3, h4 { line-height: 1.25; text-wrap: balance; }
+h1 { font-size: clamp(2rem, 6vw, 3rem); letter-spacing: -.02em; margin: 0 0 2rem; }
+h2 { font-size: 1.6rem; margin: 3.5rem 0 1rem; }
+h3, .as-h3 { font-size: 1.2rem; margin: 2.25rem 0 .75rem; }
+h4 { font-size: 1.0625rem; margin: 1.75rem 0 .5rem; }
+[id] { scroll-margin-top: 1.5rem; }
+blockquote { margin: 1.5rem 0; padding: .25rem 0 .25rem 1.25rem; border-left: 3px solid var(--desk); color: var(--soft); }
+hr { border: 0; border-top: 1px solid var(--line); margin: 3rem 0; }
+
+figure { margin: 2rem 0; }
+figure img, figure video { display: block; max-width: 100%; height: auto; margin: 0 auto; border-radius: var(--round-card); corner-shape: squircle; }
+figure.half img { width: min(100%, 24rem); }
+figcaption { margin-top: .6rem; text-align: center; font-size: .9375rem; color: var(--soft); }
+.side-by-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; align-items: start; }
+.side-by-side figure { margin: 0; }
+
+code { font: .9em var(--mono); background: var(--cap); border: 1px solid var(--line); border-radius: var(--round-chip); corner-shape: squircle; padding: .1em .35em; }
+.code { margin: 1.5rem 0; background: var(--cap); border: 1px solid var(--line); border-radius: var(--round-card); corner-shape: squircle; overflow: hidden; }
+.code .file { margin: 0; padding: .5rem 1rem; border-bottom: 1px solid var(--line); font: .875rem var(--mono); color: var(--soft); }
+.code pre { margin: 0; padding: 1rem 0; overflow-x: auto; background: none !important; font-size: .875rem; line-height: 1.6; }
+.code pre code { display: block; width: max-content; min-width: 100%; border: 0; background: none; padding: 0; font-size: 1em; }
+.code .line { display: inline-block; width: 100%; padding: 0 1rem; }
+.code .marked { background: var(--lit); }
+@media (forced-colors: active) { .code .marked { border-left: 4px solid; } }
+@media screen {
+  .at-home .code { background: #151e1a; }
+  .at-home .code .marked { background: #3a2d14; }
+  .at-home .code :is(pre, span) { color: var(--shiki-dark) !important; }
+}
+.code.numbers code { counter-reset: line; }
+.code.numbers .line::before { counter-increment: line; content: counter(line); display: inline-block; width: 1.5rem; margin-right: 1rem; text-align: right; color: var(--soft); }
+
+.table { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .9375rem; }
+th, td { text-align: left; vertical-align: top; padding: .6rem .75rem; border-bottom: 1px solid var(--line); }
+
+.timeline { list-style: none; padding: 0; margin: 0; }
+.timeline li { padding: 1rem 0; border-top: 1px solid var(--line); }
+.timeline h3, .timeline p { margin: 0; }
+.time { color: var(--soft); font-variant-numeric: tabular-nums; }
+.pages li { margin: .4rem 0; }
+.cjk { list-style: cjk-ideographic; padding-left: 2.5em; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.visually-hidden + section > h2 { margin-top: 0; }
+body.full { display: flex; flex-direction: column; min-height: 100svh; }
+body.full .site-header { width: 100%; margin: 0; max-width: none; min-height: 4rem; padding-block: 1rem; }
+body.full main { display: flex; flex: 1; width: 100%; max-width: none; padding: 0; }
+
+/* On paper, Home is Office too */
+@media print {
+  html, body { --ink: #141414 !important; --soft: #444 !important; --paper: #fff !important; --cap: #fff !important; --line: #999 !important; color-scheme: light !important; }
+}

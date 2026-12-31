@@ -1,0 +1,13 @@
+@main
+struct port_pulseApp: App {
+    // Create a state object for PortMonitor
+    @StateObject private var monitor = PortMonitor()
+    var body: some Scene {
+        // content view...
+        MenuBarExtra() {
+            VStack {
+                Form {
+                    // other parts of window...
+                    Section {
+                        Toggle("", isOn: $monitor.showPortNumber)
+                    //...

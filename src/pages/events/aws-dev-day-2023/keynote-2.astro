@@ -1,0 +1,57 @@
+---
+import Cap from '../../../components/Cap.astro'
+import InnerPage from '../../../components/InnerPage.astro'
+import Figure from '../../../components/Figure.astro'
+---
+
+<InnerPage
+  title="影片搜尋和內容審查：AWS Dev Day 2023 筆記"
+  description="AWS Dev Day 2023 開場 Keynote 的筆記：什麼是多模態模型，以及如何把它用在影片搜尋和內容審查。"
+  lang="zh-Hant"
+>
+  <Cap />
+  <h1>Opening Keynote #2: 用生成式 AI 翻轉數位體驗：影片搜尋和內容審查</h1>
+
+  <h2 lang="en">Outline</h2>
+  <p>透過多模態AI模型，同時利用影像與文字作為輸入，深入探索深度學習各種可能性</p>
+
+  <h2 lang="en">Keywords</h2>
+  <p>
+    <code>Multimodal AI</code>, <code>Generative AI</code>, <code>Content Moderation</code>,
+    <code>Video Searching</code>, <code>LLM</code>
+  </p>
+
+  <h2 lang="en">Foreword - The Power of Multimodal Models</h2>
+  <p>
+    多模態模型是指能夠處理和理解多種不同類型資料的機器學習模型。這種模型可以處理文字、圖像、語音和其他不同模態的資料，並在這些資料之間建立聯繫，從而更全面地理解資訊。
+  </p>
+  <p>
+    以自然語言處理（NLP）為例，多模態模型可以同時處理文字和圖像資料，從而更好地理解語境。這樣的模型有助於更豐富、更全面地理解人類語言的含義，因為語言往往不僅僅侷限於文字，還包括了視覺資訊。
+  </p>
+  <p>
+    在深度學習領域，有一些著名的多模態模型，例如 OpenAI 的 CLIP（Contrastive Language-Image Pre-training）。這些模型通常是基於大規模資料集進行預訓練，然後可以用於各種應用，如圖像檢索、語言生成等。
+  </p>
+  <p>總的來說，多模態模型的目標是利用多種類型的資料，提高模型對真實世界複雜資訊的理解和處理能力。</p>
+
+  <h2 lang="en">Thoughts</h2>
+  <p>在本次演講中，講者深入探討多模態模型的發展和應用，這已在前言中得以詳細說明。</p>
+  <Figure src="aws-dev-day-2023/multimodal-model.png" alt="投影片 Multimodal Model：單模態模型只輸入影像，輸出有限；多模態模型同時輸入影像、文字與影片，結果更廣" />
+  <p>
+    以內容審查為例（參見下圖），我們可以透過一組提問字串（prompt）和一張影像同時作為輸入，讓模型回答問題，從而實現內容審查，有效過濾有疑慮的內容。
+  </p>
+  <Figure src="aws-dev-day-2023/visual-language-model.png" alt="投影片 Visual Language Model：輸入一張海邊男子的照片和問題「照片裡有人嗎？」，經過影像編碼器與 LLM，回答「有」" />
+  <p>
+    而如何從基礎的視覺語言模型（上圖）演進至實際應用的內容審查，包括調整問題清單（Question
+    list）和建立內容審查流程的流動性，可參考下圖：
+  </p>
+  <Figure src="aws-dev-day-2023/content-moderation.png" alt="投影片：照片和問題清單先送進多模態模型得到問答結果，再加上政策與指示組成 prompt 交給 LLM，最後輸出是否安全、類別與原因" />
+  <p>
+    在思考的層面，我們可以總結講者對多模態模型的思考，特別是在應用於內容審查方面的挑戰和解決方案。此外，值得深入探討的是模型的不斷調整和優化，以應對現實世界中多樣且不斷變化的資料。
+  </p>
+
+  <h2>TL;DR</h2>
+  <p>
+    TL;DR: 透過多模態模型 AI 的協助，搭配不斷成熟的 LLM
+    模型，我們能夠輕鬆訓練出具有高精確度的影像搜索和高度彈性的內容審查模型，從而改善數位體驗。
+  </p>
+</InnerPage>

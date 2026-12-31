@@ -1,0 +1,64 @@
+---
+import InnerPage from '../../components/InnerPage.astro'
+import ProjectTitle from '../../components/ProjectTitle.astro'
+import Figure from '../../components/Figure.astro'
+---
+
+<InnerPage kind="project"
+  title="Chat+ for Synology: a keyboard-first Mac app"
+  description="An independent Mac app for Synology Chat. Jump to any conversation with ⌘T, sort conversations into your own sections, and schedule messages."
+>
+  <ProjectTitle />
+  <Figure
+    src="chat-plus-for-synology/conversation.png"
+    alt="A conversation in Chat+, with sections in the sidebar, a ticket link, a bot card and a code block"
+    caption="A conversation in Chat+. Demo data."
+    stage="shadowed"
+    lead
+  />
+  <section>
+    <h2 id="overview">Overview</h2>
+    <div>
+      <p>
+        Chat+ is a keyboard-first Mac app for Synology Chat. It opens the Synology Chat web app from your own NAS and
+        draws a new interface over it. Sign-in, messages and encryption stay with Synology.
+      </p>
+    </div>
+  </section>
+  <section>
+    <h2 id="what-it-does">What It Does</h2>
+    <div>
+      <ul>
+        <li><strong>Shortcuts:</strong> ⌘T jumps to any conversation, and ⌘/ lists every shortcut.</li>
+        <li><strong>Sidebar:</strong> You can sort conversations into your own sections, or hide the sidebar.</li>
+        <li>
+          <strong>Links:</strong> Links to Jira, Confluence, GitHub and others become short labels. With your own
+          Atlassian token, Jira links also show the ticket's title and status.
+        </li>
+        <li><strong>Writing:</strong> Code blocks are highlighted, and messages can be scheduled.</li>
+      </ul>
+    </div>
+  </section>
+  <Figure
+    src="chat-plus-for-synology/switcher.png"
+    alt="The switcher, listing the conversations that match the typed letters"
+    caption="The ⌘T switcher. Demo data."
+    stage="window"
+  />
+  <section>
+    <h2 id="built-with">Built With</h2>
+    <div>
+      <p>Electron. It needs macOS 13 or later, and a Synology NAS that runs Synology Chat Server.</p>
+    </div>
+  </section>
+  <section>
+    <h2 id="github-repository">GitHub Repository</h2>
+    <div>
+      <p>
+        <a href="https://github.com/WayneLai0127/chat-plus-for-synology">Chat+ for Synology on GitHub</a>, with
+        downloads and the full list of features.
+      </p>
+      <p class="note">Chat+ is an independent project. It is not made, endorsed or supported by Synology Inc.</p>
+    </div>
+  </section>
+</InnerPage>

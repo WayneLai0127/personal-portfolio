@@ -1,71 +1,45 @@
 # Personal Portfolio
 
-This is my personal portfolio website, but upon inspecting the details of this project,
-I realize anyone could potentially benefit from this format.
+Wayne's portfolio site: <https://wayne-swe.vercel.app>
 
-## Table of Contents
+Built with [Astro](https://astro.build). Every page is hand-written HTML in an `.astro` file, with no Markdown or MDX.
 
-- [Personal Portfolio](#personal-portfolio)
-  - [Table of Contents](#table-of-contents)
-  - [⚠️ Project Status](#️-project-status)
-    - [Page Status](#page-status)
-  - [Why Nextra? (Project motivation)](#why-nextra-project-motivation)
-  - [Quick Start](#quick-start)
-  - [Local Development](#local-development)
-    - [bun (recommended for faster build time)](#bun-recommended-for-faster-build-time)
-    - [pnpm](#pnpm)
-
-## ⚠️ Project Status
-
-**Note:** This project is still under construction, and some pages may not exist or may not be fully completed.
-
-### Page Status
-
-| Page                                | Status |
-| ----------------------------------- | ------ |
-| Introduction                        | ✅     |
-| Educational Background              | ✅     |
-| Independent Studies                 | ✅     |
-| - CS (Reversible Image Data Hiding) | ✅     |
-| Work Experience                     | ❌     |
-| - Brilltek                          | ❌     |
-| - Tankong Precision                 | ❌     |
-| Personal Projects                   | ❌     |
-| - resume-template                   | ❌     |
-| - zip-url                           | ❌     |
-| - quick-history-viewer              | ❌     |
-| - Course Registration System        | ❌     |
-| Resume                              | ✅     |
-
-## Why Nextra? (Project motivation)
-
-There exists tons of template for personal portfolios that are way fancier than nextra,
-but at the end of the day, I believe all we're looking for in a portfolio template is something **responsive**, **clean**, and **extendable**,
-that's why I choose [Nextra](https://nextra.site/), the official documentation framework for thousands of projects for my personal portfolio.
-
-## Quick Start
-
-Click the button to clone this repository and deploy it on Vercel:
-
-[![Clone & Deploy](https://vercel.com/button)](https://vercel.com/new/clone?s=https%3A%2F%2Fgithub.com%2Fshuding%2Fnextra-docs-template&showOptionalTeamCreation=false)
-
-## Local Development
-
-### bun (recommended for faster build time)
-
-First, [install bun](https://bun.sh/docs/installation)
-
-Then,
+## Run it
 
 ```shell
-bun install
-bun run dev
+pnpm install
+pnpm dev      # http://localhost:4321
+pnpm build    # type check, then build to dist/
+pnpm preview  # serve the build
 ```
 
-You should see your development server at `localhost:3000`
+## Where things are
 
-### pnpm
+| Path | What it holds |
+| --- | --- |
+| `src/pages/` | One file per page. The path is the URL |
+| `src/data/site.ts` | Site details and the list of all pages |
+| `src/data/keyboard.ts` | What each key on the home page says and opens |
+| `src/data/events.ts` | Conference badges |
+| `src/data/previews.ts` | Link preview pictures, stored in `public/og/` |
+| `src/scripts/keyboard.js` | The 3D keyboard, drawn with three.js |
+| `src/scripts/legends.js` | The lettering on the keys |
+| `src/scripts/event-badges.js` | The hanging badges on `/events` |
+| `src/components/PlaceSwitch.astro` | The Office/Home switch. The colours, light and sound of the two keyboards are in `PLACES` in `src/data/keyboard.ts` |
+| `src/styles/home.css` | The plain home page |
+| `src/styles/simple.css` | What the simple view changes on every page |
+| `src/layouts/Base.astro` | Page head, header and menu |
+| `src/components/` | Parts of the inner pages, such as `InnerPage` (the page frame), `Keyboard` (the board at the foot) and `Figure` (resized images) |
+| `src/assets/` | Images. The build resizes them and removes photo metadata, such as location |
+| `src/snippets/` | Code samples shown in articles |
 
-First, run `pnpm i` to install the dependencies.
+## The home page
 
-Then, run `pnpm dev` to start the development server and visit localhost:3000.
+Browsers with WebGL 2 get the keyboard. Others get a plain page with the same text and links.
+
+That plain page is also the home of the simple view. The "Simple view" button or `/?plain` turns it on, and "Keyboard view" or `/?keyboard` turns it off. The choice is remembered, and inner pages then leave out the keyboard and all motion.
+
+## Add things
+
+- **A page:** create the file in `src/pages/` and add it to `src/data/site.ts`. To give it a key, add it to `src/data/keyboard.ts`. The boards on the inner pages use the same keys.
+- **A badge:** put a straight front photo in `src/assets/badges/` and add the event to `src/data/events.ts`.

@@ -1,0 +1,43 @@
+---
+import Cap from '../../../components/Cap.astro'
+import InnerPage from '../../../components/InnerPage.astro'
+import Figure from '../../../components/Figure.astro'
+---
+
+<InnerPage
+  title="在 AWS 上改善開發者體驗：AWS Dev Day 2023 筆記"
+  description="AWS Dev Day 2023 開場 Keynote 的筆記：什麼是開發者體驗（DX）、如何量化，以及 CodeCatalyst、CICD 與 Docs as Code 如何改善它。"
+  lang="zh-Hant"
+>
+  <Cap />
+  <h1>Opening Keynote #1: 在 AWS 上改善開發者體驗，深入探討產業最佳實踐</h1>
+
+  <h2 lang="en">Outline</h2>
+  <p>探索如何透過可視化 DX 體驗來提升開發速度。</p>
+
+  <h2 lang="en">Keywords</h2>
+  <p><code>DX</code>, <code>CICD</code>, <code>AI Code Assistance</code>, <code>Doc as Code</code></p>
+
+  <h2 lang="en">Agenda</h2>
+  <Figure src="aws-dev-day-2023/keynote-1-agenda.jpg" alt="講者與議程投影片：什麼是開發者體驗（DX）、如何衡量、如何改善。改善的部分有團隊架構、統一的開發服務、資安左移、AI 程式助手，以及 Docs as Code" size="half" />
+
+  <h2 lang="en">Thoughts</h2>
+  <p>
+    講者首先以「什麼是 DX」開場，這個詞在各大論壇討論串中經常被提及，然而，如何量化 DX
+    卻是一個難以回答的問題。作為開發者大會的開場，講者巧妙地提出了一個三角關係圖，雖然當時未以影像紀錄，但大致如下：
+  </p>
+  <Figure src="aws-dev-day-2023/dx-metrix-simple.png" alt="三角形的三個頂點：Feedback loop、Cognitive Load、Flow State" />
+  <p>這強而有力的圖形讓聽眾印象深刻，接著講者解釋這三個元素與 DX 的關聯：</p>
+  <Figure src="aws-dev-day-2023/dx-metrix.jpg" alt="投影片 Example DX metrics：表格的三欄是 Feedback Loops、Cognitive Load、Flow State，三列是開發者的主觀感受、工作流的客觀數據，以及 KPI。例如 Feedback Loops 的客觀數據有 CI 產出結果的時間、code review 的時間和部署前置時間" />
+  <p>這三點分類又可進一步區分為主觀的感知與客觀的工作流數據，兩者綜合起來形成可視化的目標（KPI）。</p>
+
+  <h2>TL;DR</h2>
+  <p>
+    TL;DR: 我們可以運用工具，例如 CodeCatalyst，以及類似 GitHub Copilot 的 AI 程式助手，搭配強化的 CICD（參見下圖左），以及 "Docs as Code"
+    的方式（參見下圖右），來強化 DX 體驗。在DX核心三角形的論點中，AWS 提供相應的工具，以加強開發者的體驗。
+  </p>
+  <div class="side-by-side">
+    <Figure src="aws-dev-day-2023/cicd-pipeline.png" alt="投影片 Shifting security to left：從開發、原始碼庫、建置、測試、部署到監控的流程，每一步都標出對應的 AWS 服務" />
+    <Figure src="aws-dev-day-2023/doc-as-code.png" alt="投影片比較兩種流程：傳統做法在釋出程式碼之後才寫文件；Docs as Code 把文件和程式碼一起撰寫、提交、測試與發布" />
+  </div>
+</InnerPage>

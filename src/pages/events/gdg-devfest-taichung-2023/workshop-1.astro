@@ -1,0 +1,81 @@
+---
+import Cap from '../../../components/Cap.astro'
+import InnerPage from '../../../components/InnerPage.astro'
+import Figure from '../../../components/Figure.astro'
+---
+
+<InnerPage
+  title="用 Cloud Run 和 Pub/Sub 打造線上商店：GDG DevFest 筆記"
+  description="GDG DevFest Taichung 2023 workshop 的筆記：用 Cloud Run、Pub/Sub 和 Artifact Registry 打造線上商店，並在結帳時推送 mail、SMS 或 LINE 通知。"
+  lang="zh-Hant"
+>
+  <Cap />
+  <h1>Serverless 大雜燴: 以 Google Cloud Platform 打造線上商店服務</h1>
+
+  <h2 lang="en">Keywords</h2>
+  <p>
+    <code>Cloud Run</code>, <code>Pub/Sub</code>, <code>Artifact Registry</code>, <code>Spring Boot</code>,
+    <code>Kotlin</code>, <code>Docker</code>, <code>Intellij IDEA</code>, <code>.http</code>, <code>Nyan Cat</code>
+  </p>
+
+  <h2>教材</h2>
+  <p>
+    <a href="https://docs.google.com/document/d/1-fq7HqTk6X27vVJjxgJzfHLKvUCG5pSftPsK_VlzlKs/edit" lang="en"
+      >tutorial (google-doc)</a
+    >
+  </p>
+
+  <h2>課程目標</h2>
+  <p>利用 Cloud Run 輕鬆地打造一線上商城，並在結帳時即時利用 Pub/Sub 推送通知至 mail, sms, 或 line。</p>
+  <p>
+    並使用 Artifact Registry (原 Container Registry)
+    以容器化方式部署各個服務，擺脫同專案必須使用同語言的限制
+  </p>
+
+  <h2>課程流程</h2>
+
+  <h3>1. 前置作業</h3>
+  <p>講者首先請大家先完成前置作業，確保環境都有安裝完成，並且可以順利執行，此次 workshop 環境:</p>
+  <ul>
+    <li>
+      GCP
+      <ul>
+        <li>Cloud Build</li>
+        <li>Artifact Registry (Container Registry)</li>
+        <li>Cloud Run</li>
+        <li>Pub/Sub</li>
+      </ul>
+    </li>
+    <li>IDE: Intellij IDEA Ultimate</li>
+    <li>Docker</li>
+  </ul>
+  <p>
+    環境安裝完成後，至 <a href="https://github.com/gcp-serverless-workshop/checkout-service?search=1"
+      >GitHub repository</a
+    > clone 下商城基礎， 由於時間有限，products, checkout(結帳) 相關 api 都由講者事先提供於前述 GitHub repository
+    當中，而 auth 的部分目前並沒有實作， 若未來有興趣將專案繼續延伸，將需要自己實作此部分。
+  </p>
+  <p>資料儲存部分，為求快速先使用 h2 實作之 in memory DB</p>
+
+  <h3>2. 專案結構</h3>
+  <Figure src="gdg-devfest-taichung-2023/system-architecture.png" alt="講者站在黑板前，黑板上是系統架構：HTTP request 進入 checkout-service，資料存進 H2 資料庫，再透過 Pub/Sub 分送到 LINE、SMS 和 Email 通知" />
+
+  <h3>3. GCP 建置基礎</h3>
+  <ul>
+    <li>於 Artifact Registry 建置 Docker image 存放處</li>
+    <li>建立 Pub/Sub 基礎服務 (3xTopic &amp; 3xSubscription for Email/SMS/Line)</li>
+  </ul>
+
+  <h2 lang="en">Fun Facts of the day</h2>
+  <ul>
+    <li>
+      原來我們可以在 vscode 當中使用副檔名為 <code>.http</code> 的檔案， 以<code>###</code>做為分隔，定義各式<code
+        >REST</code
+      > http calling， 藉此與團隊開發成員共享 request 呼叫方法與格式
+    </li>
+    <li lang="en">
+      The cute progress bar cat in <code>vscode</code> is called <code>Nyan Cat</code>
+      <a href="https://marketplace.visualstudio.com/items?itemName=zhengrenzhe.nyan-cat">(vscode extension link)</a>
+    </li>
+  </ul>
+</InnerPage>

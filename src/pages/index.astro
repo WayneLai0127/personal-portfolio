@@ -1,0 +1,227 @@
+---
+import type { ComponentProps } from 'astro/types'
+import Base from '../layouts/Base.astro'
+import PlaceSwitch from '../components/PlaceSwitch.astro'
+import EventList from '../components/EventList.astro'
+import Figure from '../components/Figure.astro'
+import { pages, site } from '../data/site'
+import { degree, jobs } from '../data/jobs'
+import { ITEMS, ORDER } from '../data/keyboard'
+import '../styles/keyboard.css'
+import '../styles/home.css'
+
+const pictures: Record<string, Pick<ComponentProps<typeof Figure>, 'src' | 'stage'>> = {
+  KeyP: { src: 'port-pulse/menu.png', stage: 'menu' },
+  KeyC: { src: 'chat-plus-for-synology/conversation.png', stage: 'shadowed' },
+  KeyL: { src: 'better-line-notification/notification.png', stage: 'phone' },
+  KeyH: { src: 'quick-history-viewer/popup.png', stage: 'popup' },
+  KeyZ: { src: 'zenrc/light.png', stage: 'window' },
+  KeyI: { src: 'insta-map/map.png', stage: 'window' }
+}
+const projects = ORDER.filter((code) => ITEMS[code].g === 'app').map((code) => {
+  const { title, kind, note, links } = ITEMS[code]
+  const href = links![0].href
+  const languages = pages.find((page) => page.href === href)?.languages ?? []
+  return { title, note, href, about: [kind, ...languages].join(' · '), picture: pictures[code] }
+})
+
+// astro.config.mjs fills in the file name
+const chunk = import.meta.env.DEV ? '/src/scripts/keyboard.js' : '/_astro/KEYBOARD_CHUNK'
+
+const withKey = new Set(Object.values(ITEMS).flatMap((item) => [item.goto, ...(item.links ?? []).map((link) => link.href)]))
+const withoutKey = pages
+  .slice(1)
+  .flatMap((page) => [page, ...(page.children ?? [])])
+  .filter((page) => !withKey.has(page.href))
+  .map(({ title, href }) => ({ title, href }))
+---
+
+<Base class="home">
+  <script is:inline>
+    // The introduction follows the browser's language until someone picks one.
+    {
+      let lang = navigator.language
+      try { lang = localStorage.getItem('lang') ?? lang } catch {}
+      document.documentElement.classList.toggle('zh', lang.startsWith('zh'))
+    }
+  </script>
+  <script is:inline define:vars={{ chunk }}>
+    const root = document.documentElement
+    // A phone held sideways is too low for readable panels.
+    if (!root.classList.contains('simple') && (innerHeight > 450 || innerHeight > innerWidth)) {
+      const canvas = document.createElement('canvas')
+      if (canvas.getContext('webgl2')) {
+        root.classList.add('kb')
+        // Coming back from the badges, the camera starts at their key and the text waits for it.
+        const [visit] = performance.getEntriesByType('navigation')
+        if (document.referrer.startsWith(`${location.origin}/events`) && visit?.type === 'navigate' && !location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('kb-return')
+        if (matchMedia('(hover: none), (pointer: coarse)').matches) root.classList.add('kb-touch')
+        const preload = document.createElement('link')
+        preload.rel = 'modulepreload'
+        preload.href = chunk
+        document.head.append(preload)
+        addEventListener('error', (e) => { if (e.target.tagName === 'SCRIPT') root.classList.remove('kb') }, true)
+      }
+    }
+  </script>
+
+  <div id="kb" data-pages={JSON.stringify(withoutKey)}>
+    <div id="stage" aria-hidden="true"></div>
+
+    <header id="hud">
+      <h1>Wayne Lai</h1>
+      <p class="who">(Backend) developer in Taichung, Taiwan.</p>
+      <p class="hint key-only">The keys tipped up with light under them <span class="dot"></span> open things. <b>Press one on your own keyboard.</b> <kbd>/</kbd> lists everything. Pinch to zoom, drag to look around.</p>
+      <p class="hint touch-only">The keys tipped up with light under them <span class="dot"></span> open things. <b>Tap one.</b> Pinch to zoom in.</p>
+    </header>
+
+    <div id="bar">
+      <button class="chip" id="back" type="button">Back <kbd>esc</kbd></button>
+      <button class="chip" id="fullView" type="button">Full view <kbd>esc</kbd></button>
+      <button class="chip wide-only" id="openPalette" type="button">List everything <kbd>⌘K</kbd></button>
+      <button class="chip wide-only" id="sound" type="button" aria-pressed="false">Key sounds: off</button>
+      <PlaceSwitch class="chip wide-only" />
+      <a class="chip wide-only" id="simpleView" href="?plain" data-switch>Simple view</a>
+    </div>
+
+    <div id="tip" aria-hidden="true"></div>
+
+    <div class="sheet" id="sheet" role="dialog" tabindex="-1"><div class="sheet-scroll" id="sheetBody"></div></div>
+
+    <div id="palette" tabindex="-1" role="dialog" aria-modal="true" aria-label="Jump to">
+      <div class="box">
+        <input id="q" type="text" placeholder="Jump to…" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-label="Jump to" aria-expanded="true" aria-controls="results">
+        <ul id="results" role="listbox" aria-label="Pages" tabindex="-1"></ul>
+        <p class="visually-hidden" id="resultCount" role="status"></p>
+        <button class="visually-hidden" id="closePalette" type="button" tabindex="-1">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="plain">
+    <h1>Wayne Lai</h1>
+    <p class="who">(Backend) developer in Taichung, Taiwan.</p>
+    <p class="who">I make small tools for small annoyances.</p>
+
+    <section id="about">
+      <div class="in-en">
+        <p>Hi, I’m Wayne. Thanks for stopping by 👋</p>
+        <p>I’m a backend developer at 97 Technology in Taichung, and I also make small tools for my team. In Taiwan, a “tool person” (<span lang="zh-Hant">工具人</span>) is someone who always gets asked for favors. I’m one quite literally: I make the tools.</p>
+        <p>
+          When something small keeps bothering me, I make a tool for that too. I kept starting local servers and forgetting to stop them, so now there’s <a href="/projects/port-pulse">Port Pulse</a>. LINE’s notifications only show the newest message in each chat, so now there’s <a href="/projects/better-line-notification">Better Line Notification</a>.
+        </p>
+        <p>I like using my computer from the keyboard, so my tools tend to run on shortcuts. <span class="kb-only">This home page is my keyboard. Go on, press a key.</span></p>
+      </div>
+      <div class="in-zh" lang="zh-Hant">
+        <p>你好，我是 Wayne，謝謝你來逛我的網站 👋</p>
+        <p>我在台中的 97 Technology 當後端工程師，平常也幫團隊做些小工具，是字面意義上的「工具人」。</p>
+        <p>
+          遇到一直困擾我的小事，我也會自己做個工具來解決。本機伺服器常常開了就忘記關，所以有了 <a href="/projects/port-pulse">Port Pulse</a>；LINE 的通知只顯示每個聊天室的最新一則訊息，所以有了 <a href="/projects/better-line-notification">Better Line Notification</a>。
+        </p>
+        <p>我習慣用鍵盤操作電腦，做的工具也常以快捷鍵為主。<span class="kb-only">這個首頁就是我的鍵盤，按個鍵看看吧。</span></p>
+      </div>
+      <p class="swap"><button type="button" data-swap><span class="in-en" lang="zh-Hant">中文</span><span class="in-zh">English</span></button></p>
+    </section>
+
+    <section id="projects">
+      <h2>Projects</h2>
+      <ul class="projects" role="list">
+        {
+          projects.map(({ title, note, href, about, picture }) => (
+            <li>
+              <div>
+                <h3><a href={href}>{title}</a></h3>
+                <p>{note}</p>
+                <p class="sub">{about}</p>
+              </div>
+              <Figure {...picture} alt="" sizes="(max-width: 44rem) 92vw, 24rem" />
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section id="timeline">
+      <h2>Timeline</h2>
+      <ol class="timeline" role="list">
+        {
+          [...jobs, degree].map((job) => (
+            <li>
+              <p class="time">{job.time}</p>
+              <h3>{job.title}</h3>
+              <p>{job.place}, Taichung</p>
+              {job.text && <p class="sub">{job.text}</p>}
+              {job.links && <p class="links">{job.links.map((link) => <a href={link.href}>{link.label}</a>)}</p>}
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section id="articles">
+      <h2>Articles</h2>
+      <h3><a href={ITEMS.KeyU.links![0].href}>{ITEMS.KeyU.title}</a></h3>
+    </section>
+
+    <section id="events">
+      <h2>Events</h2>
+      <EventList />
+      <p class="links"><a href="/events">Conference badges</a></p>
+    </section>
+
+    <section id="keyboards">
+      <h2>Keyboards</h2>
+      <p>NiZ 65 at the office. Lucky65 with tactile switches at home.</p>
+    </section>
+
+    <section id="languages">
+      <h2>English</h2>
+      <h3>TOEIC 930</h3>
+      <p>Listening 495, reading 435</p>
+    </section>
+
+    <section id="contact">
+      <h2>Contact</h2>
+      <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
+      <p class="links"><a href="/resume">Resume</a><a href={site.repo}>Site code</a></p>
+    </section>
+
+    <section id="pages">
+      <h2>All pages</h2>
+      <ul class="pages" role="list">
+        {
+          pages.slice(1).map((page) => (
+            <li>
+              <a href={page.href}>{page.title}</a>
+              {page.children && (
+                <ul>
+                  {page.children.map((child) => (
+                    <li><a href={child.href}>{child.title}</a></li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<script>
+  const root = document.documentElement
+  document.addEventListener('click', (e) => {
+    if (!(e.target as Element).closest('[data-swap]')) return
+    const zh = root.classList.toggle('zh')
+    try { localStorage.setItem('lang', zh ? 'zh' : 'en') } catch {}
+  })
+
+  if (root.classList.contains('kb')) {
+    import('../scripts/keyboard.js')
+      .then(({ start }) => start())
+      .catch((err) => {
+        console.warn('Showing the plain page:', err)
+        root.classList.remove('kb', 'kb-focus')
+      })
+  }
+</script>

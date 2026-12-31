@@ -1,0 +1,120 @@
+---
+// Office or Home. Base.astro sets html.at-home before the first paint; this changes it and remembers the choice.
+interface Props {
+  class?: string
+}
+const { class: className } = Astro.props
+---
+
+<div class:list={['place', className]} role="group" aria-label="Keyboard">
+  <button type="button" data-place="office">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 5a3 3 0 1 0 0 6a3 3 0 0 0 0-6ZM8 1v1.2M8 13.8V15M1 8h1.2M13.8 8H15M3 3l.9.9M12.1 12.1l.9.9M13 3l-.9.9M3.9 12.1L3 13"></path></svg><span>Office</span>
+  </button>
+  <button type="button" data-place="home">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.6 9.8A6 6 0 0 1 6.2 2.4a6 6 0 1 0 7.4 7.4Z"></path></svg><span>Home</span>
+  </button>
+</div>
+
+<style is:global>
+  .place {
+    display: flex;
+    gap: 2px;
+  }
+  .place button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px 4px 9px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  .place svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  /* In the header of the reading pages it is quieter, and no taller than the line it sits on */
+  .site-header .place {
+    color: var(--soft);
+    font-size: 0.875rem;
+    line-height: 1;
+  }
+  .site-header .place button {
+    padding: 6px 10px 6px 8px;
+  }
+  .site-header .place button:hover {
+    color: var(--ink);
+  }
+  html:not(.at-home) .site-header [data-place='office'],
+  .at-home .site-header [data-place='home'] {
+    background: var(--cap);
+    box-shadow: 0 0 0 1px var(--line);
+    color: var(--ink);
+  }
+  /* On phones only the sun and the moon show, between the name and the view button */
+  @media (max-width: 44rem) {
+    .site-header .place span {
+      position: absolute;
+      clip-path: inset(50%);
+    }
+    .site-header .place button {
+      padding: 6px 9px;
+    }
+    body:not(.home) > .site-header .place {
+      order: -1;
+    }
+    .site-header .site-name {
+      order: -2;
+    }
+  }
+  @media (scripting: none) {
+    .place {
+      display: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .place [aria-pressed='true'] {
+      outline: 2px solid;
+    }
+  }
+</style>
+
+<script>
+  const root = document.documentElement
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-place]')
+  function show(place: string) {
+    root.classList.toggle('at-home', place === 'home')
+    for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.place === place))
+    dispatchEvent(new Event('placechange'))
+  }
+  function saved() {
+    try {
+      return localStorage.getItem('place')
+    } catch {
+      return null
+    }
+  }
+  const now = () => (root.classList.contains('at-home') ? 'home' : 'office')
+  show(now())
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      try {
+        localStorage.setItem('place', button.dataset.place!)
+      } catch {
+        // storage is blocked: the choice lasts for this page
+      }
+      show(button.dataset.place!)
+    })
+  }
+  // The choice may have been made on another page: the back button and other tabs catch up.
+  addEventListener('pageshow', (e) => e.persisted && show(saved() ?? now()))
+  addEventListener('storage', (e) => e.key === 'place' && show(saved() ?? now()))
+</script>

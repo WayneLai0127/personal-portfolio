@@ -1,0 +1,66 @@
+---
+import InnerPage from '../../components/InnerPage.astro'
+import ProjectTitle from '../../components/ProjectTitle.astro'
+import Figure from '../../components/Figure.astro'
+---
+
+<InnerPage kind="project"
+  title="zenrc: Arc-like styles and settings for Zen Browser"
+  description="Styles and settings for Zen Browser that bring back some of the look and feel of Arc: a tinted sidebar, a centered command bar, and light and dark mode."
+>
+  <ProjectTitle />
+  <Figure
+    src="zenrc/light.png"
+    alt="Zen Browser with zenrc: a quiet sidebar with a soft tint at the top, next to a demo page"
+    caption="zenrc in light mode."
+    stage="window"
+    lead
+  />
+  <section>
+    <h2 id="overview">Overview</h2>
+    <div>
+      <p>
+        zenrc is a set of styles and settings for <a href="https://zen-browser.app">Zen Browser</a>. It brings back some
+        of the look and feel of the Arc browser.
+      </p>
+      <p>
+        Arc said goodbye in December 2026. zenrc is a small thank-you to it. The name is zen + arc, minus the a.
+      </p>
+    </div>
+  </section>
+  <section>
+    <h2 id="what-it-changes">What It Changes</h2>
+    <div>
+      <ul>
+        <li><strong>Sidebar:</strong> Roomier rows, and a soft tint of the space's color at the top.</li>
+        <li><strong>Command bar:</strong> Centered, with a soft highlight and even icons.</li>
+        <li><strong>Find bar:</strong> Floats at the top right and marks every match on the scrollbar.</li>
+        <li><strong>Light and dark mode:</strong> Follows your system.</li>
+        <li>
+          <strong>Tab Cleanup, optional:</strong> Closes tabs you have not looked at for a while, and keeps them in a
+          list you can search.
+        </li>
+      </ul>
+    </div>
+  </section>
+  <Figure src="zenrc/command-bar.png" alt="The command bar in dark mode, listing open tabs" caption="The command bar in dark mode." stage="night" />
+  <section>
+    <h2 id="built-with">Built With</h2>
+    <div>
+      <p>
+        CSS for the look, and JavaScript for the Tab Cleanup add-on and two optional userscripts. It is made and tested
+        on macOS.
+      </p>
+    </div>
+  </section>
+  <section>
+    <h2 id="github-repository">GitHub Repository</h2>
+    <div>
+      <p><a href="https://github.com/WayneLai0127/zenrc">zenrc on GitHub</a>, with install steps.</p>
+      <p class="note">
+        An unofficial project, not affiliated with or endorsed by Zen Browser or The Browser Company. It contains none
+        of Arc's code or artwork.
+      </p>
+    </div>
+  </section>
+</InnerPage>
