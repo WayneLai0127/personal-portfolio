@@ -36,7 +36,7 @@ interface Item {
 }
 
 export const ITEMS: Record<string, Item> = {
-  KeyA: { k: 'A', g: 'me', cap: 'About\nme', title: 'About me', kind: 'Wayne', from: ['#about', '#languages'] },
+  KeyA: { k: 'A', g: 'me', cap: 'About\nme', title: 'About me', kind: 'Wayne', from: ['#about', '#keyboards', '#languages'] },
   KeyP: { note: "See what's on a port. Stop it.", k: 'P', g: 'app', cap: 'Port\nPulse', title: 'Port Pulse', kind: 'Mac menu bar app',
     body: ['Shows what is listening on a port, its process and how long it has been up. And stops it.'], demo: 'pp',
     links: [{ label: 'More about Port Pulse', href: '/projects/port-pulse' }] },
@@ -61,7 +61,7 @@ export const ITEMS: Record<string, Item> = {
   Digit2: { k: '2', g: 'time', cap: '2021\nTankong', title: 'Tankong Precision Technology', kind: 'Timeline, 2 of 4',
     body: ['Intern assistant engineer.'], when: '2021/09 to 2022/06', where: 'Taichung', short: 'Tankong', yr: '2021' },
   Digit3: { k: '3', g: 'time', cap: '2022\nBrilltek', title: 'Brilltek Technology', kind: 'Timeline, 3 of 4',
-    body: ['Backend developer.', 'Worked on the backend of a customer management system (CRM) and on a machine-networking project. Also wrote scripts that kept ticket status in sync between GitLab and Notion.'], when: '2022/06 to 2023/05', where: 'Taichung', short: 'Brilltek', yr: '2022' },
+    body: ['Backend developer.', 'Worked on the backend of a customer management system (CRM) and on an IoT project. Also wrote scripts that kept ticket status in sync between GitLab and Notion.'], when: '2022/06 to 2023/05', where: 'Taichung', short: 'Brilltek', yr: '2022' },
   Digit4: { note: "Backend developer, unofficial tool guy.", k: '4', g: 'time', cap: 'now\n97 Tech', title: '97 Technology', kind: 'Timeline, 4 of 4',
     body: ['Backend developer, unofficial tool guy.'], when: '2023/12 to present', where: 'Taichung', short: '97 Technology', yr: '2023' },
   KeyU: { k: 'U', g: 'write', cap: 'Unit\ntests', title: 'Unit testing with Mocha, Sinon and Proxyquire', kind: 'Article', long: true, short: 'Unit test article',

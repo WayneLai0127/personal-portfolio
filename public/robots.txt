@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://wayne-swe.vercel.app/sitemap-index.xml
