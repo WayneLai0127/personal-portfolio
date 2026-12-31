@@ -46,10 +46,10 @@ import Figure from '../components/Figure.astro'
   <Figure src="project-cs/system-diagram.png" alt="兩階段流程圖。第一階段：彩色影像經影像分割與 VQ-GAN，嵌入訊息後產生建構式偽裝影像。第二階段：建構式偽裝影像與參數經 K-means 分群和 PCDIRDH，產生兩張偽裝影像" />
 
   <h3>研究方法 - 第一階段 single-base 藏密法</h3>
-  <Figure src="project-cs/algo-1.png" alt="像素 23 複製成兩份，以 5 進制嵌入訊息 [0, 3]，變成 23 和 20，之後可還原出像素 23 與訊息 [0, 3]" />
+  <Figure src="project-cs/algo-2.png" alt="以 3 進制、訊息 1 為例：像素 23.6 取 23，往上找到除以 3 餘 1 的 25；像素 23.4 取 24，往下找到 22" />
 
   <h3>研究方法 - 第二階段雙影像可逆式藏密演算法</h3>
-  <Figure src="project-cs/algo-2.png" alt="以 3 進制、訊息 1 為例：像素 23.6 取 23，往上找到除以 3 餘 1 的 25；像素 23.4 取 24，往下找到 22" />
+  <Figure src="project-cs/algo-1.png" alt="像素 23 複製成兩份，以 5 進制嵌入訊息 [0, 3]，變成 23 和 20，之後可還原出像素 23 與訊息 [0, 3]" />
 
   <h3>實驗結果</h3>
 
