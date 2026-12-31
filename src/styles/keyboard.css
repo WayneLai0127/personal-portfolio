@@ -51,7 +51,7 @@ html.kb-touch :is(.key-only, .chip kbd) { display: none; }
   box-shadow: 0 0 0 1px rgba(20,20,18,.14), 0 6px 18px -10px rgba(20,20,18,.5);
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .chip:hover { background: #fff; }
-:is(.chip, .sheet button, .sheet a, .sheet input):focus-visible { outline: 3px solid var(--warm); outline-offset: 2px; }
+:is(.chip, .sheet button, .sheet a, .sheet input):focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .chip kbd { margin-left: 6px; font-size: 12px; }
 #back, #fullView { display: none; }
 html.kb-zoomed:not(.kb-focus) #fullView { display: inline-block; }
@@ -153,6 +153,7 @@ html.kb-focus #back { display: inline-block; }
 .hl li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: calc(7px * var(--squircle)); corner-shape: squircle; cursor: pointer; font-size: 16px; }
 .hl li:hover { background: #f1efe8; }
 .hl li span:last-child { margin-left: auto; color: var(--ink-soft); font-size: 14px; font-variant-numeric: tabular-nums; }
+.hl button { all: unset; display: flex; flex: 1; align-items: center; gap: 10px; }
 .hl li.now { cursor: default; color: var(--ink-soft); }
 
 /* Z */
@@ -214,6 +215,11 @@ html.kb-focus #back { display: inline-block; }
   html.kb-focus #bar .wide-only { display: none; }
   .chip kbd { display: none; }
   #palette { padding-top: 8vh; }
+}
+@media (forced-colors: active) {
+  .sheet { background: Canvas; }
+  .sw { border: 1px solid; }
+  .sw::after { background: ButtonText; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sheet, #stage canvas, #hud, #tip, .zb *, .sw, .sw::after { transition: none !important; }

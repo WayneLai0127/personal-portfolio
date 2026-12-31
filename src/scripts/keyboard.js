@@ -334,7 +334,7 @@ export async function start() {
   function clearDemo() { if (demoCleanup) demoCleanup(); demoCleanup = null; api.onOptionOne = null; }
   function open(code) {
     const k = keys.get(code); if (!k || !k.item || leaving) return;
-    closePalette(false);
+    keepOpener(); closePalette(false);
     if (k.item.goto) { leave(k); return; }
     if (openCode === code) return;
     const from = openCode; openCode = code; const token = ++openToken;
@@ -385,11 +385,13 @@ export async function start() {
   function showSheet(code, lay) {
     sheetRect = lay.rect; sizeSheet();
     sheetEl.classList.toggle('side-r', lay.right && !phone);
-    sheetEl.dataset.code = code; sheetBody.innerHTML = sheetHTML(code); sheetBody.scrollTop = 0;
+    sheetEl.dataset.code = code; sheetEl.setAttribute('aria-label', ITEMS[code].title); sheetBody.innerHTML = sheetHTML(code); sheetBody.scrollTop = 0;
     const d = ITEMS[code].demo; if (d && DEMOS[d].init) demoCleanup = DEMOS[d].init(sheetBody.querySelector('#demo'), api) || null;
     applyCamera(); placeSheet();
     sheetEl.classList.add('on'); sheetEl.focus({ preventScroll: true });
   }
+  let opener = null;                            // gets the focus back when the panel or the list closes
+  function keepOpener() { const el = document.activeElement; if (!sheetEl.contains(el) && !pal.contains(el) && el.id !== 'back') opener = el === document.body ? null : el; }
   function close() {
     if (!openCode) return;
     openCode = null; openToken++; clearDemo();
@@ -397,7 +399,7 @@ export async function start() {
     for (const kk of keys.values()) { kk.liftT = 0; kk.sinkT = 0; kk.sinkAt = animTime; }
     root.classList.remove('kb-focus');
     flyTo(wide, 1.1); redraw();
-    if (sheetEl.contains(document.activeElement)) document.activeElement.blur();
+    document.activeElement?.blur(); opener?.focus({ preventScroll: true });
   }
   sheetEl.addEventListener('click', (e) => {
     const t = e.target.closest('button'); if (!t) return;
@@ -548,18 +550,20 @@ export async function start() {
     shown = entries.filter((it) => !s || `${it.title} ${it.kind} ${GROUP_NAME[it.g] || ''}`.toLowerCase().includes(s));
     sel = Math.min(sel, Math.max(0, shown.length - 1));
     results.innerHTML = shown.length ? shown.map((it, i) => `<li role="option" id="r${i}" data-i="${i}" aria-selected="${i === sel}">${it.k ? `<kbd>${it.k}</kbd>` : '<span class="nokey"></span>'}<span>${nameOf(it)}</span><small>${it.g === 'time' ? it.when : it.kind}</small></li>`).join('')
-      : '<li class="empty">Nothing matches.</li>';
+      : '<li class="empty" role="presentation">Nothing matches.</li>';
+    $('#resultCount').textContent = shown.length ? shown.length + (shown.length === 1 ? ' result' : ' results') : 'Nothing matches.';
     q.setAttribute('aria-activedescendant', shown.length ? 'r' + sel : '');
     const now = results.querySelector('[aria-selected="true"]'); if (now) now.scrollIntoView({ block: 'nearest' });
   }
   function choose(it) { if (it.code) open(it.code); else location.assign(it.href); }
-  function openPalette() { if (paletteOpen()) return; pal.classList.add('on'); q.value = ''; sel = 0; renderPalette(); hideTip(); (isTouch ? pal : q).focus(); }
-  function closePalette(refocus = true) { if (!paletteOpen()) return; pal.classList.remove('on'); q.blur(); if (refocus && openCode) sheetEl.focus({ preventScroll: true }); }
+  function openPalette() { if (paletteOpen()) return; keepOpener(); pal.classList.add('on'); q.value = ''; sel = 0; renderPalette(); hideTip(); (isTouch ? pal : q).focus(); }
+  function closePalette(refocus = true) { if (!paletteOpen()) return; pal.classList.remove('on'); q.blur(); if (refocus) (openCode ? sheetEl : opener)?.focus({ preventScroll: true }); }
   function togglePalette() { paletteOpen() ? closePalette() : openPalette(); }
   q.addEventListener('input', () => { sel = 0; renderPalette(); });
   pal.addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === 'Escape') { e.preventDefault(); closePalette(); }
+    else if (e.key === 'Tab') e.preventDefault();
     else if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(sel + 1, shown.length - 1); renderPalette(); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(sel - 1, 0); renderPalette(); }
     else if (e.key === 'Enter' && shown[sel]) { e.preventDefault(); choose(shown[sel]); }
@@ -567,6 +571,7 @@ export async function start() {
   results.addEventListener('click', (e) => { const li = e.target.closest('li[data-i]'); if (li) choose(shown[li.dataset.i]); });
   pal.addEventListener('pointerdown', (e) => { if (e.target === pal) closePalette(); });
   $('#openPalette').addEventListener('click', openPalette);
+  $('#closePalette').addEventListener('click', () => closePalette());
 
   /* ---- nobody around: the keyboard says hello ---- */
   let idle = 0, typing = [];

@@ -51,7 +51,7 @@ export const DEMOS = {
       const MSGS = [['Mei', 'Are we still on for Saturday?'], ['Jun', 'Yes. Trailhead at seven?'], ['Aki', 'Seven is early. Half past?'], ['Mei', 'Half past is fine, bring a rain jacket'],
         ['Jun', 'I can drive, three seats left'], ['Ray', 'Count me in. Who has the map?'], ['Aki', 'I do. Lunch at the top or after?'], ['Mei', 'At the top. I will bring rice balls']];
       const body = root.querySelector('#lnBody'), note = root.querySelector('#lnNote'), count = root.querySelector('#lnCount'), s = root.querySelector('#lnSw');
-      let i = 0, on = false, recent = [];
+      let i = 0, on = false, recent = [], left = 0, timer = 0;
       const tick = () => {
         const m = MSGS[i++ % MSGS.length]; recent.push(m); if (recent.length > 5) recent.shift();
         count.textContent = i + (i === 1 ? ' message' : ' messages');
@@ -60,9 +60,10 @@ export const DEMOS = {
           : `<div class="ln-msg in"><b>${m[0]}</b> ${m[1]}</div>`;
       };
       const label = () => { note.textContent = on ? 'The recent messages stay in one notification, and reading them there sends no read receipt. Made-up chat.' : 'Each new message replaces the one before it. Made-up chat.'; };
-      s.addEventListener('click', () => { on = !on; s.setAttribute('aria-checked', on); label(); i--; recent.pop(); tick(); });
-      label(); tick();
-      const timer = setInterval(tick, 900);
+      s.addEventListener('click', () => { on = !on; s.setAttribute('aria-checked', on); label(); i--; recent.pop(); play(); });
+      // Five messages, then quiet. The switch starts the next five.
+      const play = () => { clearInterval(timer); left = 5; tick(); timer = setInterval(() => { if (--left) tick(); else clearInterval(timer); }, 900); };
+      label(); play();
       return () => clearInterval(timer);
     },
   },
@@ -95,7 +96,7 @@ export const DEMOS = {
     init(root, api) {
       const frame = root.querySelector('#hFrame'), list = root.querySelector('#hList');
       const render = () => { const rows = visits.slice().reverse();
-        list.innerHTML = rows.map((v, j) => `<li ${j ? `data-code="${v.code}"` : 'class="now"'}><kbd>${ITEMS[v.code].k}</kbd><span>${nameOf(ITEMS[v.code])}${j ? '' : ' (you are here)'}</span><span>${clock(v.t)}</span></li>`).join(''); };
+        list.innerHTML = rows.map((v, j) => { const row = `<kbd>${ITEMS[v.code].k}</kbd><span>${nameOf(ITEMS[v.code])}${j ? '' : ' (you are here)'}</span><span>${clock(v.t)}</span>`; return j ? `<li data-code="${v.code}"><button type="button">${row}</button></li>` : `<li class="now">${row}</li>`; }).join(''); };
       const toggle = () => { frame.hidden = !frame.hidden; if (!frame.hidden) render(); };
       root.querySelector('#hBtn').addEventListener('click', toggle);
       list.addEventListener('click', (e) => { const li = e.target.closest('li[data-code]'); if (li) api.open(li.dataset.code); });

@@ -83,12 +83,14 @@ const withoutKey = pages
 
     <div id="tip" aria-hidden="true"></div>
 
-    <article class="sheet" id="sheet" tabindex="-1" aria-live="polite"><div class="sheet-scroll" id="sheetBody"></div></article>
+    <div class="sheet" id="sheet" role="dialog" tabindex="-1"><div class="sheet-scroll" id="sheetBody"></div></div>
 
     <div id="palette" tabindex="-1" role="dialog" aria-modal="true" aria-label="Jump to">
       <div class="box">
-        <input id="q" type="text" placeholder="Jump to…" autocomplete="off" spellcheck="false" role="combobox" aria-label="Jump to" aria-expanded="true" aria-controls="results">
-        <ul id="results" role="listbox"></ul>
+        <input id="q" type="text" placeholder="Jump to…" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-label="Jump to" aria-expanded="true" aria-controls="results">
+        <ul id="results" role="listbox" aria-label="Pages" tabindex="-1"></ul>
+        <p class="visually-hidden" id="resultCount" role="status"></p>
+        <button class="visually-hidden" id="closePalette" type="button" tabindex="-1">Close</button>
       </div>
     </div>
   </div>
