@@ -5,16 +5,17 @@ import { ITEMS } from '../data/keyboard'
 import '../styles/keyboard.css'
 
 const jobs = [
-  { time: '2023/12 - present', title: 'Backend Developer, unofficial tool guy', place: '97 Technology' },
-  { time: '2022/06 - 2023/05 | 1 year', title: 'Backend Developer', place: 'Brilltek Technology' },
+  { time: '2023/12 to present', title: 'Backend developer, unofficial tool guy', place: '97 Technology' },
   {
-    time: '2021/09 - 2022/06 | 10 months',
-    title: 'Intern Assistant Engineer',
-    place: 'Tankong Precision Technology'
+    time: '2022/06 to 2023/05',
+    title: 'Backend developer',
+    place: 'Brilltek Technology',
+    text: 'Worked on the backend of a customer management system (CRM) and on a machine-networking project. Also wrote scripts that kept ticket status in sync between GitLab and Notion.'
   },
+  { time: '2021/09 to 2022/06', title: 'Intern assistant engineer', place: 'Tankong Precision Technology' },
   {
-    time: '2018/09 - 2022/06 | 4 years',
-    title: "Bachelor's Degree in Information Management, Double Majored in Computer Science",
+    time: '2018/09 to 2022/06',
+    title: 'Information Management, double major in Computer Science',
     place: 'National Chung Hsing University'
   }
 ]
@@ -40,7 +41,7 @@ const withoutKey = pages
 
     <header id="hud">
       <h1>Wayne</h1>
-      <p class="who">Backend and full-stack developer in Taichung, Taiwan.</p>
+      <p class="who">Backend developer in Taichung, Taiwan.</p>
       <p class="hint key-only">The keys tipped up with light under them<span class="dot"></span>open things. <b>Press one on your own keyboard.</b> <kbd>/</kbd> lists everything. Pinch to zoom, drag to look around.</p>
       <p class="hint touch-only">The keys tipped up with light under them<span class="dot"></span>open things. <b>Tap one.</b> Pinch to zoom in.</p>
     </header>
@@ -68,26 +69,12 @@ const withoutKey = pages
     <h1 class="visually-hidden">Wayne</h1>
 
     <section id="about" lang="zh-Hant">
-      <h2>簡介</h2>
-      <p>你好，我叫 Wayne，謝謝你造訪我的網頁 👋</p>
+      <p>你好，我是 Wayne，謝謝你來逛我的網站 👋</p>
+      <p>我在台中的 97 Technology 當後端工程師，平常也幫團隊做些小工具，是字面意義上的「工具人」。</p>
       <p>
-        我是一名以後端為主的全端開發者，自 2023 年 12 月起在台中的 97 Technology 擔任後端工程師，平常也替團隊做些小工具，是字面意義上的「工具人」。我擅長 Typescript 與 Python 語言，Nodejs 和 Express 等後端技術，並具備 MySQL、Redis、ElasticSearch、MinIO、Google Firestore 等資料儲存技術和 GCP、AWS 等雲端平台經驗。
+        遇到一直困擾我的小事，我也會自己做個工具來解決。本機伺服器常常開了就忘記關，所以有了 <a href="/projects/port-pulse">Port Pulse</a>；LINE 的通知只顯示每個聊天室的最新一則訊息，所以有了 <a href="/projects/better-line-notification">Better Line Notification</a>。
       </p>
-      <p>
-        我在 2022 年畢業於國立中興大學，取得了資訊管理與資訊工程雙主修學位，我對網頁開發有濃厚興趣，喜歡利用技術解決生活中的各種問題。
-      </p>
-      <p>
-        遇到一直困擾我的小事，我會自己做個小工具來解決。本機伺服器常常開了就忘記關，所以有了 <a href="/projects/port-pulse">Port Pulse</a>；LINE 的通知只顯示每個聊天室的最新一則訊息，所以有了 <a href="/projects/better-line-notification">Better Line Notification</a>。
-      </p>
-      <p>
-        我習慣用鍵盤操作電腦，做的工具也常以快捷鍵為主，例如 <a href="/projects/chat-plus-for-synology">Chat+ for Synology</a> 和 <a href="/projects/quick-history-viewer">Quick History Viewer</a>。
-      </p>
-      <p>
-        2022 年 6 月到 2023 年 5 月，我在博睿科技股份有限公司工作，負責 CRM（客戶關係管理系統）專案後端、與機聯網專案的開發和維護，CRM 專案目的是替公司有效地管理客戶關係，提供一個全面的平台，讓公司更好地與客戶互動、追蹤銷售和提供支持。我與前端人員共同合作，使用 ExpressJS, RestAPI, MySQL, Redis 等技術開發這個專案，以確保它能夠實現公司的業務需求。
-      </p>
-      <p>
-        除了工作專案外，我也替博睿科技撰寫自動化腳本，用於同步 feature ticket 在 Gitlab 和 Notion 的狀態。這項工作幫助團隊更好地管理項目進展，提高了整體效率。
-      </p>
+      <p>我習慣用鍵盤操作電腦，做的工具也常以快捷鍵為主。<span class="kb-only">這個首頁就是我的鍵盤，按個鍵看看吧。</span></p>
     </section>
 
     <section>
@@ -99,6 +86,7 @@ const withoutKey = pages
               <p class="time">{job.time}</p>
               <h3>{job.title}</h3>
               <p>@ {job.place} | Taichung</p>
+              {job.text && <p>{job.text}</p>}
             </li>
           ))
         }
@@ -106,9 +94,9 @@ const withoutKey = pages
     </section>
 
     <section id="languages">
-      <h2>Language Proficiency</h2>
-      <h3>TOEIC - 930 分</h3>
-      <p lang="zh-Hant">聽力 - 495 分<br />閱讀 - 435 分</p>
+      <h2>English</h2>
+      <h3>TOEIC 930</h3>
+      <p>Listening 495, reading 435</p>
     </section>
 
     <section id="pages">

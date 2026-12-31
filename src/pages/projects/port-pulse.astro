@@ -84,15 +84,13 @@ import port_pulse_icon_after_swift from '../../snippets/port-pulse-icon-after.sw
         The rest of this page is about the first version. It checked one port by connecting to it, and showed the
         result in the menu bar.
       </p>
-      <p>This project gave me a chance to practice Swift and XCode developing.</p>
+      <p>This project let me practice Swift and Xcode.</p>
       <p>It was built with SwiftUI and Apple's Network framework.</p>
-      <Figure src="port-pulse/demo-menu-bar.png" alt="Menu Bar" caption="Caption: Port Pulse in the macOS menu bar. (version 0)" />
-      <Figure src="port-pulse/demo-menu-window.png" alt="Application Window" caption="Caption: Port Pulse application window. (version 0)" />
+      <Figure src="port-pulse/demo-menu-bar.png" alt="Menu Bar" caption=" Port Pulse in the macOS menu bar. (version 0)" />
+      <Figure src="port-pulse/demo-menu-window.png" alt="Application Window" caption=" Port Pulse application window. (version 0)" />
       <h3 id="my-role">My Role</h3>
       <p>
-        I conceptualized, designed, and implemented Port Pulse from the ground up. This project allowed me to deepen
-        my understanding of Swift development, networking in macOS applications, and creating an intuitive user
-        interface.
+        I designed and built it myself, and learned about Swift, networking and interfaces on macOS along the way.
       </p>
       <h3 id="learning-points">Learning Points</h3>
       <ul>
@@ -107,19 +105,18 @@ import port_pulse_icon_after_swift from '../../snippets/port-pulse-icon-after.sw
       </ul>
       <h3 id="challenge-toggle-not-reflecting-real-state-of-boolean">Challenge: Toggle not reflecting real state of boolean</h3>
       <p>
-        Whenever the toggle is being clicked, the value of <code>monitor.showPortNumber</code> changes, but whenever
-        the window is being re-opened, the toggle always
-        <strong>shows the same value as it initially was, not the current value of the variable</strong>.
+        Clicking the toggle changes <code>monitor.showPortNumber</code>. But when the window opens again, the toggle
+        <strong>shows its first value, not the current one</strong>.
       </p>
       <figure>
         <video width="3024" height="1964" controls preload="metadata">
           <source src="/video/port-pulse-toggle.mp4" type="video/mp4" />
           Your browser does not support the video tag.
         </video>
-        <figcaption>caption: werid toggle behavior</figcaption>
+        <figcaption>The toggle showing the wrong value</figcaption>
       </figure>
       <CodeBlock code={port_pulse_toggle_swift} lang="swift" mark={[12]} />
-      <p class="note">caption: source code of problematic toggle</p>
+      <p class="note">Source code of the toggle</p>
       <h4 id="solution-still-working-on-it-">Solution in 2023: Still working on it... 😥</h4>
       <p>
         <strong>Update, December 2026:</strong> The rebuilt app no longer has this code. The menu is now an AppKit
@@ -128,8 +125,7 @@ import port_pulse_icon_after_swift from '../../snippets/port-pulse-icon-after.sw
       </p>
       <h3 id="challenge-icon-not-changing-according-to-variable">Challenge: Icon not changing according to variable</h3>
       <p>
-        In the project description, one would notice that I planned on showing the port status real-time on the Mac
-        menu bar. Naturally, my code would look something like this:
+        I wanted the menu bar to show the port status in real time, so my code looked something like this:
       </p>
       <CodeBlock code={port_pulse_icon_before_swift} lang="swift" mark={[6, 7]} />
       <p>

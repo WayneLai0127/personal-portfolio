@@ -59,10 +59,9 @@ import order_model_test_ts from '../../snippets/order-model.test.ts.txt?raw'
       <code>Sinon</code> and <code>Proxyquire</code> to demonstrate how to use them.
     </p>
   </blockquote>
-  <p>Recently, I've started a new job as a backend developer 🎉.</p>
+  <p>When I wrote this, I had just started a new job as a backend developer 🎉.</p>
   <p>
-    For an onboarding project, I was asked to write unit tests for a mall-like project that I had developed. And
-    started to notice that I didn't know how to write proper unit tests.
+    For an onboarding project, I was asked to write unit tests for a mall-like project that I had developed. I soon noticed that I didn't know how to write proper unit tests.
   </p>
   <p>
     I had written tests before using <a href="https://jestjs.io/">jest</a>, but they were mostly
@@ -86,7 +85,7 @@ import order_model_test_ts from '../../snippets/order-model.test.ts.txt?raw'
       <strong>functional tests</strong>. Usually done by QA team.
     </p>
     <p>
-      This type of tests are used to test the whole system, and they are usually written in a way that mimics
+      These tests check the whole system, and they are usually written in a way that mimics
       the user's behavior.
     </p>
   </blockquote>
@@ -95,7 +94,7 @@ import order_model_test_ts from '../../snippets/order-model.test.ts.txt?raw'
     the username and password, and click the login button.
   </p>
   <p>
-    Acceptance tests are more easier to tell apart from other tests, so I won't be going into details in
+    Acceptance tests are easier to tell apart from other tests, so I won't be going into details in
     this article.
   </p>
   <hr />
@@ -106,8 +105,8 @@ import order_model_test_ts from '../../snippets/order-model.test.ts.txt?raw'
       <strong>component tests</strong>.
     </p>
     <p>
-      This type of tests are used to test the interaction between different components of the system, and most
-      importantly, <strong>system are tested as a whole, not in isolation</strong>.
+      These tests check the interaction between different components of the system, and most
+      importantly, <strong>the system is tested as a whole, not in isolation</strong>.
     </p>
   </blockquote>
   <p>
@@ -132,7 +131,7 @@ import order_model_test_ts from '../../snippets/order-model.test.ts.txt?raw'
   </ul>
   <h4 id="cons">Cons</h4>
   <ul>
-    <li>Hard to debug (couldn't tell which component is cauing the error).</li>
+    <li>Hard to debug (couldn't tell which component is causing the error).</li>
     <li>
       <strong>Very</strong> Slow to run (Have to spin up most parts of the system (db, object bucket, api
       endpoint...)).
@@ -144,20 +143,19 @@ import order_model_test_ts from '../../snippets/order-model.test.ts.txt?raw'
   <blockquote>
     <p>Unit tests are the lowest level of tests. They are also called <strong>isolated tests</strong>.</p>
     <p>
-      This type of tests are used to test the smallest unit of the system, usually a
+      These tests check the smallest unit of the system, usually a
       <strong>function or a class</strong>.
     </p>
   </blockquote>
   <p>
-    For instance, using the same example, if you want to test a login feature, you would write multiple tests
-    that the <code>/login</code> endpoint would call, and test each in different scenarios.
+    For instance, using the same example, if you want to test a login feature, you would test each function that the <code>/login</code> endpoint calls, in different scenarios.
   </p>
   <p>
     From past experience, in a backend project, unit tests are usually written in a way that directly calls the
     function (in other words, a <strong>function call</strong>) and checks if the response is correct.
   </p>
   <p>
-    For my case, idealy, I would test at least one success and one failed scenarios for all the functions in
+    For my case, ideally, I would test at least one success and one failed scenarios for all the functions in
     <code>/models</code> and <code>/utils</code> in isolation.
   </p>
   <p>
@@ -211,7 +209,7 @@ import order_model_test_ts from '../../snippets/order-model.test.ts.txt?raw'
   </blockquote>
   <p>
     I'll briefly explain the differences between stub, spy, and mock, and how to use them in unit tests,
-    for those looking for a more detailed explanation, please refer to <a href="#reference">Refernces</a>.
+    for those looking for a more detailed explanation, please refer to <a href="#reference">References</a>.
   </p>
   <blockquote>
     <p>
@@ -238,7 +236,7 @@ import order_model_test_ts from '../../snippets/order-model.test.ts.txt?raw'
   </p>
   <h3 id="3-mock">3. Mock</h3>
   <p>
-    Mocks are objects that pre-programmed with expectations which form a specification of the calls they are
+    Mocks are objects that are pre-programmed with expectations which form a specification of the calls they are
     expected to receive.
   </p>
   <h3 id="tldr">TL;DR</h3>
@@ -255,7 +253,7 @@ import order_model_test_ts from '../../snippets/order-model.test.ts.txt?raw'
       verify that a function is <strong>invoked correctly</strong>, providing a stricter form of validation.
     </li>
   </ul>
-  <p>Moreover, Mocking is a subset of Stubbing, and Stubbing is a subset of Spying.</p>
+  
   <div class="table"><table>
     <thead>
       <tr>

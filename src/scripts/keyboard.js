@@ -444,7 +444,7 @@ function start() {
     if (code !== hoverCode) { hoverCode = code; dirty = 3; }
     if (k && k.lit && k.code !== openCode) {
       const p = v3.set(k.x, k.base + k.h + 0.35, k.z - 0.45).project(camera);
-      tip.textContent = k.item ? nameOf(k.item) : LIST_KEY.title;
+      tip.innerHTML = `<b>${k.item ? nameOf(k.item) : LIST_KEY.title}</b>${k.item?.note ? `<span>${k.item.note}</span>` : ''}`;
       tip.style.left = (p.x * 0.5 + 0.5) * W + 'px'; tip.style.top = (-p.y * 0.5 + 0.5) * H - 6 + 'px'; tip.classList.add('on');
     } else hideTip();
   });

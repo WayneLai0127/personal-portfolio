@@ -47,8 +47,8 @@ import Figure from '../../../components/Figure.astro'
   </ul>
   <p>
     環境安裝完成後，至 <a href="https://github.com/gcp-serverless-workshop/checkout-service?search=1"
-      >github registry</a
-    > clone 下商城基礎， 由於時間有限，products, checkout(結帳) 相關 api 都由講者事先提供於前述 github registry
+      >GitHub repository</a
+    > clone 下商城基礎， 由於時間有限，products, checkout(結帳) 相關 api 都由講者事先提供於前述 GitHub repository
     當中，而 auth 的部分目前並沒有實作， 若未來有興趣將專案繼續延伸，將需要自己實作此部分。
   </p>
   <p>資料儲存部分，為求快速先使用 h2 實作之 in memory DB</p>
@@ -58,14 +58,14 @@ import Figure from '../../../components/Figure.astro'
 
   <h3>3. GCP 建置基礎</h3>
   <ul>
-    <li>於 Articat Registry 建置 Docker image 存放處</li>
+    <li>於 Artifact Registry 建置 Docker image 存放處</li>
     <li>建立 Pub/Sub 基礎服務 (3xTopic &amp; 3xSubscription for Email/SMS/Line)</li>
   </ul>
 
   <h2>Fun Facts of the day</h2>
   <ul>
     <li>
-      原來我們可以在 vscode 當中使用<code>.http</code>作為後綴詞的檔案, 以<code>###</code>做為分隔，定義各式<code
+      原來我們可以在 vscode 當中使用副檔名為 <code>.http</code> 的檔案， 以<code>###</code>做為分隔，定義各式<code
         >REST</code
       > http calling， 藉此與團隊開發成員共享 request 呼叫方法與格式
     </li>
